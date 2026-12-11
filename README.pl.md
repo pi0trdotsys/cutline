@@ -36,6 +36,7 @@ Nieliniowy edytor wideo działający w całości w przeglądarce. Bez wysyłania
 **Platforma**
 - Instalowalna PWA, działa offline po pierwszym wczytaniu
 - Układ przyjazny dotykowi dla telefonów i tabletów
+- Interfejs po polsku i angielsku (przełącznik PL/EN na górnym pasku; domyślnie wg języka przeglądarki)
 - Jeden plik HTML, bez budowania, bez śledzenia
 
 ## Jak używać

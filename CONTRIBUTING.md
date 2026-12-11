@@ -19,7 +19,7 @@ Open http://localhost:8765/. Service workers only register on `http(s)`, so do n
 - Keep everything in `index.html` unless a third-party library is unavoidable; vendor it and list it in `THIRD_PARTY_NOTICES.md` (MIT/BSD/Apache-compatible licences only).
 - No build step, no frameworks, no analytics, no network calls at runtime.
 - **When you change any cached file, bump `CACHE` in `sw.js`**, otherwise installed apps keep the old version.
-- UI text is currently Polish. New strings should be easy to extract for translation.
+- The UI is bilingual. Source strings in `index.html` are Polish; the `EN` dictionary (Polish → English, near the top of the script) is applied at runtime when the language is English. When you add or change a visible string, add or update its entry there and check both languages (`?lang=en`, `?lang=pl`).
 - Icons are inline SVG symbols (`#i-…` sprite at the top of `<body>`); do not use emoji or icon fonts.
 - Do not copy code, assets or branding from Final Cut Pro, OpenShot or other editors.
 

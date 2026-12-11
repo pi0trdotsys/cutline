@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.6.0] — 2026-12-11
+
+### Added / Dodano
+- EN: Interface language switch (PL / EN) in the top bar; defaults to the browser language, remembered between visits; `?lang=en|pl` overrides it.
+- PL: Przełącznik języka interfejsu (PL / EN) na górnym pasku; domyślnie wg języka przeglądarki, zapamiętywany; `?lang=en|pl` wymusza język.
+
 ## [0.5.0] — 2026-12-11
 
 ### Added / Dodano

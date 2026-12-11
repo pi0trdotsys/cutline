@@ -36,6 +36,7 @@ A non-linear video editor that runs entirely in the browser. No upload, no accou
 **Platform**
 - Installable PWA, works offline after first load
 - Touch-friendly layout for phones and tablets
+- Interface in English and Polish (PL/EN switch in the top bar; defaults to your browser language)
 - Single HTML file, no build step, no tracking
 
 ## Using it

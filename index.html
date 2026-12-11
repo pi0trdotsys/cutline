@@ -34,6 +34,9 @@ kbd{font:10px ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--mut);b
 #top button:not(.pri),#tlbar button:not(.pri),#transport button{background:transparent;border-color:transparent;color:#bfc1c7}
 #top button:not(.pri):hover,#tlbar button:not(.pri):hover,#transport button:hover{background:#2a2b30;border-color:#3a3b41;color:#fff}
 #top button.on,#tlbar button.on{background:#22364f;border-color:#35588a;color:#cfe3ff}
+.seg{display:inline-flex;border:1px solid #3a3b41;border-radius:4px;overflow:hidden;margin-right:6px;flex:none}
+.seg button{height:24px;border:0!important;border-radius:0;padding:0 8px;font-size:11px;font-weight:600;letter-spacing:.04em;background:transparent!important;color:var(--mut)!important}
+.seg button:hover{color:#fff!important}.seg button.on{background:#2c2d33!important;color:#fff!important}
 #stat{color:var(--mut);font-size:11px;white-space:nowrap;margin-right:4px}
 .sp{flex:1}.sep{width:1px;height:18px;background:#2f3035;margin:0 6px;flex:none}
 #mid{display:grid;grid-template-columns:288px minmax(0,1fr) 272px;min-height:0;background:var(--bd2);gap:1px}
@@ -224,6 +227,7 @@ input[type=color]{width:100%;height:26px;border:1px solid #303137;border-radius:
     <button id="bUndo" title="Cofnij (Ctrl+Z)"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span class="lbl">Cofnij</span></button>
     <button id="bRedo" title="Ponów (Ctrl+Shift+Z)"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span class="lbl">Ponów</span></button>
     <span class="sp"></span>
+    <div class="seg" id="langSw" role="group" aria-label="Język / Language"><button data-lang="pl" title="Polski">PL</button><button data-lang="en" title="English">EN</button></div>
     <span id="stat"></span>
     <button id="bInstall" class="pri" style="display:none"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Zainstaluj</button>
     <button id="bExport" class="pri"><svg class="i" aria-hidden="true"><use href="#i-export"/></svg><span class="lbl">Eksportuj</span></button>
@@ -307,12 +311,37 @@ input[type=color]{width:100%;height:26px;border:1px solid #303137;border-radius:
 'use strict';
 const $=s=>document.querySelector(s);
 const mk=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;};
+/* ---------- i18n (PL / EN) ---------- */
+const LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='pl'||q==='en')return q;}catch(e){}
+  try{const v=localStorage.getItem('cutline.lang');if(v==='pl'||v==='en')return v;}catch(e){}
+  return /^pl\b/i.test(navigator.language||'')?'pl':'en';})();
+document.documentElement.lang=LANG;
+const EN={"Projekty": "Projects", "Projekty (zapisane lokalnie)": "Projects (saved locally)", "Importuj media": "Import media", "Tytuł": "Title", "Dodaj tytuł nad osią w miejscu głowicy": "Add a title above the timeline at the playhead", "Cofnij": "Undo", "Ponów": "Redo", "Zainstaluj": "Install", "Eksportuj": "Export", "Przejścia": "Transitions", "Biblioteka": "Library", "Podgląd": "Viewer", "Inspektor": "Inspector", "Nazwa projektu": "Project name", "1280×720 · 30 kl./s": "1280×720 · 30 fps", "elem.": "items", "Na początek (Home)": "Go to start (Home)", "Odtwarzaj / pauza (Spacja)": "Play / pause (Space)", "Na koniec (End)": "Go to end (End)", "Wybierz": "Select", "Narzędzie wyboru (A)": "Select tool (A)", "Ostrze": "Blade", "Ostrze (B) – dotknij klip, aby go przeciąć": "Blade (B) – click a clip to cut it", "Dołącz": "Append", "Dołącz zaznaczone media na końcu głównej ścieżki (E)": "Append selected media to the end of the primary storyline (E)", "Wstaw": "Insert", "Wstaw w miejscu głowicy (W)": "Insert at the playhead (W)", "Połącz": "Connect", "Połącz nad głowicą (Q)": "Connect above at the playhead (Q)", "Podziel": "Split", "Podziel w miejscu głowicy (Ctrl+B)": "Split at the playhead (Ctrl+B)", "Przejście": "Transition", "Dodaj przejście (Ctrl+T)": "Add transition (Ctrl+T)", "Duplikuj": "Duplicate", "Rozdziel dźwięk": "Detach audio", "Rozdziel dźwięk od wideo na osobną ścieżkę audio (Ctrl+Shift+S)": "Detach audio from video onto its own audio lane (Ctrl+Shift+S)", "Usuń": "Delete", "Usuń zaznaczone (Delete)": "Delete selection (Delete)", "Przyciąganie": "Snapping", "Oddal": "Zoom out", "Przybliż": "Zoom in", "Połączony": "Connected", "Główna ścieżka": "Primary storyline", "(magnetyczna)": "(magnetic)", "Wycisz ścieżkę": "Mute track", "Głośność ścieżki": "Track volume", "Dołącz na końcu osi": "Append at the end of the timeline", "Upuść pliki, aby zaimportować": "Drop files to import", "(brak pliku)": "(file missing)", "(otwarty)": "(open)", "Przeciągnij pliki tutaj lub użyj „Importuj media”. Stuknij + na kafelku, by dołączyć klip na końcu osi, albo przeciągnij go na oś.": "Drag files here or use “Import media”. Tap + on a tile to append the clip to the end of the timeline, or drag it onto the timeline.", "Zaznacz klip (lub ustaw głowicę przy cięciu) i stuknij przejście – zostanie nałożone na początek klipu. Możesz też przeciągnąć je na granicę klipów.": "Select a clip (or place the playhead at a cut) and tap a transition – it is applied to the start of the clip. You can also drag it onto the boundary between clips.", "Przenikanie": "Dissolve", "Zanik przez czerń": "Dip to black", "Wycieranie z lewej": "Wipe from left", "Wycieranie z prawej": "Wipe from right", "Wycieranie od dołu": "Wipe from bottom", "Przesunięcie w lewo": "Slide left", "Przesunięcie w prawo": "Slide right", "Powiększenie": "Zoom", "Usuń przejście": "Remove transition", "Przejście:": "Transition:", "Rodzaj": "Type", "Przejście jest wyśrodkowane na cięciu. Jeśli klip nie ma zapasu materiału za punktem wyjścia, używana jest zamrożona klatka. Dźwięk jest płynnie zmiksowany.": "The transition is centered on the cut. If a clip has no spare footage past its out point, a frozen frame is used. Audio is cross-faded smoothly.", "Zaznacz klip na osi czasu, aby edytować jego właściwości: przezroczystość, skalę, kolor, efekty, prędkość, głośność i wygaszanie.": "Select a clip on the timeline to edit its properties: opacity, scale, color, effects, speed, volume and fades.", "Wskazówka: kliknij dwukrotnie etykietę parametru, aby przywrócić wartość domyślną.": "Tip: double-click a parameter label to reset it to its default.", "Zaznaczono klipów:": "Clips selected:", "Użyj Usuń lub Duplikuj na pasku osi czasu.": "Use Delete or Duplicate on the timeline toolbar.", "dźwięk z wideo": "audio from video", "wideo": "video", "zdjęcie": "image", "dźwięk": "audio", "generator": "generator", "Wideo": "Video", "Dźwięk": "Audio", "Efekty": "Effects", "Korekcja koloru": "Color correction", "Czas": "Time", "Czas trwania": "Duration", "Długość": "Length", "Rozmiar": "Size", "Kolor": "Color", "Tekst": "Text", "Animacja": "Animation", "Płynna": "Smooth", "Liniowa": "Linear", "Powolny najazd kamery (skala i pozycja)": "Slow camera push-in (scale and position)", "Interpolacja": "Interpolation", "Usuń animację klipu": "Remove clip animation", "Poprzednia klatka kluczowa": "Previous keyframe", "Następna klatka kluczowa": "Next keyframe", "Klatka kluczowa w miejscu głowicy": "Keyframe at the playhead", "Przezroczyst.": "Opacity", "Skala": "Scale", "Obrót": "Rotation", "Pozycja X": "Position X", "Pozycja Y": "Position Y", "Prędkość": "Speed", "Głośność": "Volume", "Narastanie": "Fade in", "Wygaszanie": "Fade out", "Jasność": "Brightness", "Kontrast": "Contrast", "Nasycenie": "Saturation", "Odcień": "Hue", "Rozmycie": "Blur", "Czerń i biel": "Black & white", "Eksport filmu": "Export video", "Jakość": "Quality", "Standardowa (6 Mb/s)": "Standard (6 Mb/s)", "Wysoka (12 Mb/s)": "High (12 Mb/s)", "Maksymalna (20 Mb/s)": "Maximum (20 Mb/s)", "Anuluj": "Cancel", "Zamknij": "Close", "Pobierz": "Download", "Otwórz": "Open", "Nowy projekt": "New project", "Na pewno?": "Sure?", "Ta przeglądarka nie zapisuje MP4 bezpośrednio (potrzebny Chrome/Edge 126+, Safari lub nowszy Chrome na Androidzie). Użyj WebM albo otwórz Cutline w nowszej przeglądarce.": "This browser cannot write MP4 directly (needs Chrome/Edge 126+, Safari, or a recent Chrome on Android). Use WebM or open Cutline in a newer browser.", "Film (": "Video (", ") jest kodowany klatka po klatce, szybciej niż w czasie rzeczywistym. Karta nie musi być na wierzchu.": ") is encoded frame by frame, faster than real time. The tab does not need to be in front.", ") jest nagrywany w czasie rzeczywistym – pozostaw kartę widoczną do końca.": ") is recorded in real time – keep the tab visible until it finishes.", "Eksportowanie MP4…": "Exporting MP4…", "Przygotowanie…": "Preparing…", "Eksportowanie…": "Exporting…", "Kodowanie dźwięku…": "Encoding audio…", "Miksowanie dźwięku…": "Mixing audio…", "Film jest renderowany w czasie rzeczywistym. Pozostaw tę kartę widoczną do końca.": "The video is rendered in real time. Keep this tab visible until it finishes.", "Gotowe –": "Done –", "Jeśli pobieranie jest zablokowane, przytrzymaj/kliknij prawym przyciskiem wideo i wybierz „Zapisz wideo jako…”.": "If downloading is blocked, long-press or right-click the video and choose “Save video as…”.", "Zapisane lokalnie w tej przeglądarce wraz z plikami mediów": "Saved locally in this browser together with the media files", ". Działa offline.": ". Works offline.", "· klipów:": "· clips:", "· plików:": "· files:", "· zajęte": "· used", "Instalacja: w Chrome/Edge użyj przycisku „Zainstaluj”; na iPhonie Udostępnij → „Do ekranu początkowego”.": "To install: in Chrome/Edge use the “Install” button; on iPhone use Share → “Add to Home Screen”.", "Zapis lokalny jest niedostępny w tym widoku przeglądarki (np. tryb prywatny albo osadzona ramka). Możesz zapisywać projekt do pliku albo otworzyć aplikację w osobnej karcie lub zainstalować ją jako PWA.": "Local saving is not available in this browser view (for example private mode or an embedded frame). You can save the project to a file, or open the app in its own tab or install it as a PWA.", "Plik projektu (.cutline)": "Project file (.cutline)", "Dołącz pliki mediów (pełna kopia, większy plik)": "Include media files (full copy, larger file)", "Zapisz do pliku": "Save to file", "Otwórz z pliku": "Open from file", "Brak klipu do podziału w miejscu głowicy": "No clip to split at the playhead", "Brak miejsca na urządzeniu – usuń stare projekty": "Not enough device storage – delete old projects", "Brak obsługiwanego formatu eksportu": "No supported export format", "Błąd zapisu": "Save error", "Dodano:": "Added:", "Dodano na ścieżkę audio A": "Added to audio track A", "Dźwięk rozdzielony na ścieżkę audio": "Audio detached to an audio lane", "Eksport MP4 nie powiódł się:": "MP4 export failed:", "Eksport anulowany": "Export cancelled", "Najpierw zaznacz media w bibliotece": "Select media in the library first", "Nie można wczytać pliku:": "Cannot load file:", "Nie można wczytać": "Cannot load", "Nie udało się uruchomić kodera": "Could not start the encoder", "Nie udało się zapisać pliku": "Could not save the file", "Nieobsługiwany typ pliku:": "Unsupported file type:", "Odtworzono brakujący plik:": "Restored missing file:", "Otwarto projekt z pliku": "Project opened from file", "Otwieranie…": "Opening…", "Otwarto projekt – brakuje plików mediów:": "Project opened – missing media files:", "(zaimportuj je ponownie, zostaną dopasowane po nazwie)": "(import them again; they will be matched by name)", "Oś czasu jest pusta": "The timeline is empty", "Plik projektu:": "Project file:", "Potrzebne są co najmniej dwa klipy na głównej ścieżce": "At least two clips are needed on the primary storyline", "Projekt zapisany": "Project saved", "Ta przeglądarka nie obsługuje eksportu": "This browser does not support export", "Ten format nie jest obsługiwany": "This format is not supported", "To nie jest poprawny plik projektu Cutline": "This is not a valid Cutline project file", "Tryb offline – wszystko działa lokalnie": "Offline mode – everything runs locally", "Upuść na granicę między dwoma klipami": "Drop on the boundary between two clips", "Ustaw głowicę w obrębie klipu": "Place the playhead within the clip", "Zainstalowano Cutline": "Cutline installed", "Zaimportowano:": "Imported:", "Zapis lokalny niedostępny": "Local saving unavailable", "Zapisano ✓": "Saved ✓", "Zapisywanie…": "Saving…", "Zaznacz klip wideo, aby rozdzielić dźwięk": "Select a video clip to detach its audio", "Zduplikowano": "Duplicated", "Gradient animowany": "Animated gradient", "Plansza kolorowa": "Color card", "Wzorzec testowy": "Test pattern", "Przykładowy projekt": "Sample project", "Projekt": "Project", "Twój tytuł": "Your title", "Cutline\nedytor wideo w przeglądarce": "Cutline\nvideo editor in the browser", "Cutline – edytor wideo w przeglądarce": "Cutline – video editor in the browser"};
+const ENRE=(()=>{const keys=Object.keys(EN).sort((a,b)=>b.length-a.length),L='\\p{L}\\p{N}';
+  const esc=k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return new RegExp(keys.map(k=>(/^[\p{L}\p{N}]/u.test(k)?`(?<![${L}])`:'')+esc(k)+(/[\p{L}\p{N}]$/u.test(k)?`(?![${L}])`:'')).join('|'),'gu');})();
+const tr=s=>(LANG==='pl'||!s)?s:s.replace(/Obraz: klatka (\d+) z (\d+)/g,'Video: frame $1 of $2').replace(ENRE,m=>EN[m]);
+(function(){
+  if(LANG!=='en')return;
+  const SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','CANVAS','svg','SVG']),ATTRS=['title','aria-label','placeholder','alt'];
+  const attr=(e,a)=>{const v=e.getAttribute(a);if(v){const t=tr(v);if(t!==v)e.setAttribute(a,t);}};
+  const walk=n=>{
+    if(n.nodeType===3){const p=n.parentNode;if(p&&SKIP.has(p.nodeName))return;const v=n.data;if(/\S/.test(v)){const t=tr(v);if(t!==v)n.data=t;}}
+    else if(n.nodeType===1){if(n.nodeName==='svg'||n.nodeName==='SVG')return;ATTRS.forEach(a=>attr(n,a));if(SKIP.has(n.nodeName))return;for(let c=n.firstChild;c;c=c.nextSibling)walk(c);}
+  };
+  document.title=tr(document.title);walk(document.body);
+  new MutationObserver(ms=>{for(const m of ms){
+    if(m.type==='childList')m.addedNodes.forEach(walk);
+    else if(m.type==='characterData')walk(m.target);
+    else if(m.type==='attributes'&&m.target.nodeType===1)attr(m.target,m.attributeName);}
+  }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+})();
 const ico=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const W=1280,H=720,FPS=30;
 let _id=1;const id=()=>'i'+(_id++);
-const S={clips:[],markers:[],sel:new Set(),selTrans:null,selMedia:null,t:0,playing:false,rate:1,pps:90,tool:'select',snap:true,exporting:false,pid:null,name:'Projekt',tracks:defTracks()};
+const S={clips:[],markers:[],sel:new Set(),selTrans:null,selMedia:null,t:0,playing:false,rate:1,pps:90,tool:'select',snap:true,exporting:false,pid:null,name:tr('Projekt'),tracks:defTracks()};
 const media=[];
 const LANES={3:{y:24,h:40},2:{y:64,h:40},1:{y:104,h:40},0:{y:144,h:60},'-1':{y:204,h:36},'-2':{y:240,h:36},'-3':{y:276,h:36}};
 function defTracks(){return {'-1':{mute:0,solo:0,vol:1},'-2':{mute:0,solo:0,vol:1},'-3':{mute:0,solo:0,vol:1}};}
@@ -347,7 +376,7 @@ let toastT;function toast(msg){const t=$('#toast');t.textContent=msg;t.classList
 const isAV=m=>m.type==='video'||m.type==='audio';
 
 /* ---------- generators & drawing ---------- */
-function genDefaults(kind){return kind==='title'?{text:'Twój tytuł',color:'#ffffff',size:96}:kind==='solid'?{color:'#2a6df4'}:{};}
+function genDefaults(kind){return kind==='title'?{text:tr('Twój tytuł'),color:'#ffffff',size:96}:kind==='solid'?{color:'#2a6df4'}:{};}
 function drawGen(cx,kind,p,lt,w,h){
   if(kind==='gradient'){
     const hh=(lt*28)%360,g=cx.createLinearGradient(0,0,w,h);
@@ -799,9 +828,9 @@ async function openProject(pid){
   try{localStorage.setItem('cutline.cur',S.pid);}catch(e){}return true;
 }
 function demoProject(){
-  resetSession();baseMedia();const [g,s,b,t]=media;S.pid='p'+Date.now().toString(36);S.name='Przykładowy projekt';
+  resetSession();baseMedia();const [g,s,b,t]=media;S.pid='p'+Date.now().toString(36);S.name=tr('Przykładowy projekt');
   S.clips=[newClip(g,{order:0,len:5}),newClip(s,{order:1,len:3,color:'#e4572e',trans:{type:'dissolve',dur:1}}),newClip(b,{order:2,len:4,trans:{type:'wipel',dur:1}}),
-    newClip(t,{lane:1,start:.5,len:3.5,text:'Cutline\nedytor wideo w przeglądarce',size:84,fadeIn:.5,fadeOut:.5,kf:{y:[{t:0,v:60},{t:1,v:0}],scale:[{t:0,v:.85},{t:3.5,v:1.05}]}})];
+    newClip(t,{lane:1,start:.5,len:3.5,text:tr('Cutline\nedytor wideo w przeglądarce'),size:84,fadeIn:.5,fadeOut:.5,kf:{y:[{t:0,v:60},{t:1,v:0}],scale:[{t:0,v:.85},{t:3.5,v:1.05}]}})];
   S.selMedia=g.id;relayout();renderAll();seek(4.5);
 }
 async function newProject(){await saveNow();resetSession();baseMedia();S.pid='p'+Date.now().toString(36)+Math.floor(Math.random()*99);S.name='Nowy projekt';S.selMedia=media[0].id;renderAll();scheduleSave();}
@@ -812,7 +841,7 @@ async function showProjects(){
   await saveNow();const db=await getDB();const list=await rq(db.transaction('projects').objectStore('projects').getAll());list.sort((a,b)=>b.updated-a.updated);
   let usage='';try{const e=await navigator.storage.estimate();usage=` · zajęte ${(e.usage/1048576).toFixed(0)} MB`;}catch(e){}
   modal(`<h3>Projekty</h3><div class="sub">Zapisane lokalnie w tej przeglądarce wraz z plikami mediów${usage}. Działa offline.</div>
-    <div>${list.map(p=>`<div class="prow"><div><b>${esc(p.name)}${p.id===S.pid?' (otwarty)':''}</b><span class="sub">${new Date(p.updated).toLocaleString('pl-PL')} · klipów: ${p.clips.length} · plików: ${p.media.filter(m=>m.type!=='gen').length}</span></div>
+    <div>${list.map(p=>`<div class="prow"><div><b>${esc(p.name)}${p.id===S.pid?' (otwarty)':''}</b><span class="sub">${new Date(p.updated).toLocaleString(LANG==='pl'?'pl-PL':'en-GB')} · klipów: ${p.clips.length} · plików: ${p.media.filter(m=>m.type!=='gen').length}</span></div>
       ${p.id===S.pid?'':`<button data-o="${p.id}">Otwórz</button>`}<button data-d="${p.id}">Usuń</button></div>`).join('')}</div>
     ${fileBox()}<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button id="pNew" class="pri">${ico('plus')}Nowy projekt</button><button id="xClose">Zamknij</button></div>
     <div class="sub" style="margin-top:10px">Instalacja: w Chrome/Edge użyj przycisku „Zainstaluj”; na iPhonie Udostępnij → „Do ekranu początkowego”.</div>`);
@@ -825,7 +854,7 @@ async function showProjects(){
     if(id_===S.pid){closeModal();await newProject();}else showProjects();});
 }
 $('#bProj').onclick=showProjects;
-$('#pname').addEventListener('input',e=>{S.name=e.target.value||'Projekt';scheduleSave();});
+$('#pname').addEventListener('input',e=>{S.name=e.target.value||tr('Projekt');scheduleSave();});
 $('#pname').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();});
 addEventListener('pagehide',()=>{saveNow();});
@@ -866,7 +895,7 @@ async function openProjectFile(file){
           if(m.type==='image'){m.img=new Image();m.img.src=m.url;try{await m.img.decode();}catch(e){}}}
         else m.missing=true;}
       media.push(m);}
-    S.clips=meta.clips.filter(c=>M(c.mediaId));S.markers=meta.markers||[];S.tracks=meta.tracks||defTracks();S.name=meta.name||'Projekt';S.pps=meta.pps||90;
+    S.clips=meta.clips.filter(c=>M(c.mediaId));S.markers=meta.markers||[];S.tracks=meta.tracks||defTracks();S.name=meta.name||tr('Projekt');S.pps=meta.pps||90;
     S.pid='p'+Date.now().toString(36)+Math.floor(Math.random()*99);
     let mx=0;[...S.clips.map(c=>c.id),...media.map(m=>m.id)].forEach(x=>{const k=parseInt(String(x).slice(1));if(k>mx)mx=k;});_id=mx+1;
     S.selMedia=media.length?media[0].id:null;relayout();renderAll();setZoom(S.pps);
@@ -1051,6 +1080,18 @@ addEventListener('keydown',e=>{
   }
 });
 addEventListener('resize',()=>renderTL());
+
+/* ---------- przełącznik języka ---------- */
+document.querySelectorAll('#langSw button').forEach(b=>{
+  b.classList.toggle('on',b.dataset.lang===LANG);
+  b.onclick=async()=>{
+    const l=b.dataset.lang;if(l===LANG||S.exporting)return;
+    if(!DBOK&&!confirm(LANG==='pl'?'Zapis lokalny jest niedostępny – zmiana języka przeładuje aplikację i utracisz niezapisane zmiany. Kontynuować?':'Local saving is unavailable – switching language reloads the app and unsaved changes will be lost. Continue?'))return;
+    try{await saveNow();}catch(e){}
+    let ok=false;try{localStorage.setItem('cutline.lang',l);ok=localStorage.getItem('cutline.lang')===l;}catch(e){}
+    if(ok)location.reload();else{const u=new URL(location.href);u.searchParams.set('lang',l);location.href=u.toString();}
+  };
+});
 
 /* ---------- PWA ---------- */
 let dip=null;

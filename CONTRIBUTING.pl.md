@@ -19,7 +19,7 @@ Otwórz http://localhost:8765/. Service worker rejestruje się tylko na `http(s)
 - Trzymaj wszystko w `index.html`, chyba że biblioteka zewnętrzna jest nieunikniona; dołącz ją do repo i wpisz do `THIRD_PARTY_NOTICES.md` (tylko licencje zgodne z MIT/BSD/Apache).
 - Bez etapu budowania, frameworków, analityki i zapytań sieciowych w trakcie działania.
 - **Zmieniając dowolny plik z cache, zwiększ `CACHE` w `sw.js`** — inaczej zainstalowane aplikacje zostaną na starej wersji.
-- Teksty interfejsu są obecnie po polsku. Nowe napisy pisz tak, by dało się je łatwo wydzielić do tłumaczenia.
+- Interfejs jest dwujęzyczny. Teksty źródłowe w `index.html` są po polsku; słownik `EN` (polski → angielski, na początku skryptu) jest stosowany w locie, gdy wybrany jest angielski. Dodając lub zmieniając widoczny napis, dopisz lub zaktualizuj jego wpis i sprawdź oba języki (`?lang=en`, `?lang=pl`).
 - Ikony to wbudowane symbole SVG (sprite `#i-…` na początku `<body>`); bez emoji i czcionek ikon.
 - Nie kopiuj kodu, grafik ani znaków towarowych z Final Cut Pro, OpenShot ani innych edytorów.
 
