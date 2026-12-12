@@ -8,12 +8,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#191a1d">
+<meta name="theme-color" content="#2a2a2b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{--bg:#131416;--p:#191a1d;--p2:#202125;--p3:#292a2f;--bd:#2b2c31;--bd2:#0b0b0c;--tx:#d4d5d9;--mut:#80828a;--acc:#3d8bfd;--acc2:#2f74d8;--sel:#f2b53d;--ph:#ff5a49}
+:root{--bg:#1a1a1b;--p:#242426;--p2:#2a2a2c;--p3:#333336;--bd:#343436;--bd2:#0c0c0d;--tx:#d9d9dc;--mut:#8b8b91;--acc:#3a82f0;--acc2:#2f6fd6;--sel:#f5c02e;--ph:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:#3a3b41 transparent}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#34353a;border-radius:5px;border:2px solid transparent;background-clip:content-box}::-webkit-scrollbar-corner{background:transparent}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:12px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;font-feature-settings:"tnum" 1;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none;touch-action:manipulation;-webkit-font-smoothing:antialiased}
@@ -26,7 +26,7 @@ button.on{background:#22364f;border-color:#35588a;color:#cfe3ff}
 button:disabled{opacity:.38;cursor:default;pointer-events:none}
 button.pri{background:var(--acc2);border-color:#4b8ae6;color:#fff;font-weight:500}button.pri:hover{background:#3a80ea}
 kbd{font:10px ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--mut);background:#131416;border:1px solid #2b2c31;border-radius:3px;padding:0 4px}
-#app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:40px minmax(0,1fr) 362px;height:100vh;height:100dvh;width:100vw;padding-bottom:env(safe-area-inset-bottom)}
+#app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:40px minmax(0,1fr) 388px;height:100vh;height:100dvh;width:100vw;padding-bottom:env(safe-area-inset-bottom)}
 #timeline,#mid,#tlbody{min-width:0}
 #top{display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--p);border-bottom:1px solid var(--bd2)}
 #top .logo{font-weight:600;letter-spacing:.02em;font-size:13px;display:flex;align-items:center;gap:8px;margin-right:10px;color:#e9eaed}
@@ -176,11 +176,111 @@ input[type=color]{width:100%;height:26px;border:1px solid #303137;border-radius:
   #transport{height:44px}
   #toast{bottom:80px}
 }
+/* ===== motyw w stylu profesjonalnego NLE ===== */
+#top{background:linear-gradient(#343436,#2a2a2c);border-bottom:1px solid #0c0c0d;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+#top>button:not(.pri){width:30px;padding:0;justify-content:center}
+#top>button .i{width:16px;height:16px}
+#top button.tg.on{color:#6fa8ff}
+#tlbar{background:linear-gradient(#343436,#2a2a2c);height:38px}
+#tlbar button{width:30px;padding:0;justify-content:center}
+#tlbar button .i{width:16px;height:16px}
+#tlbar button.tool{width:auto;padding:0 7px 0 8px;gap:3px;border-color:#444447;background:#303033}
+#tlbar button.tool .ch{width:10px;height:10px;opacity:.7}
+#tlbar button#zFit{margin-left:2px}
+.ph{background:#2a2a2c;border-bottom:1px solid #0c0c0d}
+#mid{background:#0c0c0d}
+.panel{background:#222224}
+#viewer{background:#1c1c1d}
+#timeline{background:#1b1b1c}
+.lane:nth-child(odd){background:#1a1a1b}.lane:nth-child(even){background:#1d1d1e}
+.lane.main{background:#161617}
+.lane.au,.lane.au:nth-child(odd),.lane.au:nth-child(even){background:#171918}
+#gutter,#ruler{background:#262628}
+.clip{background-color:#3f6a96}
+.clip.image{background-color:#3f6a96}.clip.gen,.clip.title{background-color:#6b4c97}.clip.audio{background-color:#2d6e48}
+.clip::before{background:rgba(0,0,0,.34)}
+.clip .fs{position:absolute;left:0;top:16px;width:100%;height:calc(100% - 16px);pointer-events:none}
+#tl.nonames .nm,#tl.nonames .du{display:none}#tl.nowave .wv{display:none}#tl.nofilm .fs{display:none}
+#phd{border-left:1px solid #fff;box-shadow:0 0 0 .5px rgba(0,0,0,.55)}
+#phd::before{border-top-color:#fff;left:-6px}
+#skim{border-left:1px solid rgba(255,255,255,.5)}
+#tl.tool-blade .clip,#tl.tool-blade .clip .h{cursor:crosshair}
+#tl.tool-trim .clip{cursor:col-resize}#tl.tool-trim .clip .h{width:14px;background:rgba(245,192,46,.2)}
+#tl.tool-range,#tl.tool-range .clip{cursor:crosshair}
+#tl.tool-zoom,#tl.tool-zoom .clip{cursor:zoom-in}
+#tl.tool-hand,#tl.tool-hand .clip{cursor:grab}
+#rng{position:absolute;top:24px;bottom:0;background:rgba(80,150,255,.16);border-left:1px solid rgba(120,175,255,.95);border-right:1px solid rgba(120,175,255,.95);z-index:8;pointer-events:none;display:none}
+#rng i{position:absolute;top:4px;left:4px;font:10px ui-monospace,"Cascadia Mono",Consolas,monospace;font-style:normal;background:rgba(18,38,68,.92);padding:1px 5px;border-radius:2px;color:#cfe3ff;white-space:nowrap}
+#tlhead{height:20px;flex:none;display:flex;justify-content:center;align-items:center;gap:10px;font-size:11px;color:#a5a5ab;background:#262628;border-bottom:1px solid #0c0c0d;overflow:hidden;white-space:nowrap}
+#tlhead b{color:#e8e8ea;font-weight:500;max-width:40%;overflow:hidden;text-overflow:ellipsis}
+#tlhead .tcl{font:11px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#8b8b91}
+#timeline{position:relative}
+.pop{position:absolute;z-index:45;background:#2d2d2f;border:1px solid #47474b;border-radius:7px;box-shadow:0 12px 32px rgba(0,0,0,.55);padding:4px;min-width:190px;display:none}
+.pop.on{display:block}
+.pop button{width:100%!important;justify-content:flex-start!important;height:26px;border:0!important;background:transparent!important;padding:0 8px!important;gap:8px;color:var(--tx)!important;border-radius:4px}
+.pop button:hover{background:var(--acc2)!important;color:#fff!important}
+.pop button kbd{margin-left:auto;background:transparent;border-color:transparent;color:#9a9aa0}
+.pop button:hover kbd{color:#dbe8ff}
+.pop button .ck{width:12px;height:12px;opacity:0}.pop button.cur .ck{opacity:1}
+.pop label{display:flex;align-items:center;gap:8px;height:26px;padding:0 8px;cursor:pointer;border-radius:4px}
+.pop label:hover{background:#3a3a3e}
+#bbar{height:34px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;background:#262628;border-bottom:1px solid #0c0c0d}
+#bbar select{width:132px;height:22px;font-size:11px}
+#bbar .bsearch{display:flex;align-items:center;gap:5px;background:#161617;border:1px solid #38383b;border-radius:11px;padding:0 8px;height:22px;flex:1;min-width:0;color:var(--mut)}
+#bbar .bsearch .i{width:12px;height:12px}
+#bbar .bsearch input{background:transparent;border:0;padding:0;height:20px;font-size:11px;min-width:0;outline:0}
+#bbar button{width:26px;height:22px;padding:0;justify-content:center;background:transparent;border-color:transparent;color:#bfc1c7}
+#bbar button:hover{background:#34353b;border-color:#45464d}
+.card .th canvas.sk{position:absolute;inset:0;width:100%;height:100%;display:none}
+.card .th .skl{position:absolute;top:0;bottom:0;width:1px;background:#ff5a49;display:none;pointer-events:none}
+.card .th .rt{position:absolute;left:0;right:0;bottom:0;height:3px;pointer-events:none}
+.card.fav .th .rt{background:#4cc36b}.card.rej .th .rt{background:#e5484d}.card.rej .th{opacity:.5}
+.card .tx{min-width:0}.card .meta{display:none;color:var(--mut);font-size:10px;margin-top:2px}
+.grid.list{grid-template-columns:minmax(0,1fr);gap:8px}
+.grid.list .card{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center}
+.grid.list .card .nm{margin:0;font-size:12px}.grid.list .card .meta{display:block}
+.vopt{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-weight:400}
+.vopt .res{color:var(--mut);font-size:11px}
+.vopt select{width:78px;height:22px;font-size:11px}
+.vopt button{width:26px;height:22px;padding:0;justify-content:center;background:transparent;border-color:transparent;color:#a9abb2}
+.vopt button.on{color:#6fa8ff;background:#22364f;border-color:#35588a}
+#vwrap{flex:1;min-height:0;display:flex;gap:8px;margin:10px 12px 0}
+#stage{flex:1;min-width:0;margin:0;overflow:hidden;position:relative}
+#stage.z{overflow:auto;display:flex}#stage.z #cv{flex:none;margin:auto;object-fit:fill}
+#safe{position:absolute;pointer-events:none;display:none}
+#safe i{position:absolute;border:1px solid rgba(255,255,255,.55)}
+#safe i.a{inset:5%}#safe i.t{inset:10%;border-style:dashed;border-color:rgba(255,255,255,.4)}
+#meters{width:26px;flex:none;background:#101011;border:1px solid #2c2c2f;position:relative}
+#meters canvas{position:absolute;inset:0;width:100%;height:100%}
+.itabs{display:flex;gap:2px;margin:12px 0 2px;border-bottom:1px solid var(--bd)}
+.itabs button{flex:1;border:0;border-radius:0;background:transparent;height:30px;justify-content:center;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
+.itabs button:hover{color:#fff;background:transparent}
+.itabs button.on{color:#fff;border-bottom-color:var(--acc);background:transparent}
+.info{display:grid;grid-template-columns:92px minmax(0,1fr);gap:7px 8px;margin:10px 0;font-size:11px}
+.info dt{color:var(--mut)}.info dd{margin:0;overflow-wrap:anywhere;color:#d3d3d7}
+#insp .kfbar{flex-wrap:wrap}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}#mbox.wide{width:min(840px,94vw)}
+.kt{width:100%;border-collapse:collapse;margin:2px 0 10px}
+.kt td{padding:4px 0;border-bottom:1px solid #2e2e31;vertical-align:top}
+.kt td:first-child{width:96px;white-space:nowrap}.kt td:last-child{color:#b5b5ba}
+.kt th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:12px 0 4px;font-weight:600}
+@media (max-width:700px){.kgrid{grid-template-columns:1fr}}
+@media (max-width:900px){
+  #tlhead,#meters,.vopt .res,#bSideB,#bSideI,#bbar .bsearch,#bKeys,#vZoom,#bSafe,#top .sep,#stat{display:none!important}
+  #top .logo{font-size:0;margin-right:2px}
+  #vwrap{margin:6px 8px 0}
+  #bbar select{width:auto;flex:1}
+}
+body.nob #browser{display:none}body.noi #inspector{display:none}
+body.nob:not(.noi) #mid{grid-template-columns:minmax(0,1fr) 272px}
+body.noi:not(.nob) #mid{grid-template-columns:288px minmax(0,1fr)}
+body.nob.noi #mid{grid-template-columns:minmax(0,1fr)}
+@media (max-width:900px){body.nob #browser,body.noi #inspector{display:none}body.sb #browser{display:flex!important}body.si #inspector{display:flex!important}}
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-<symbol id="i-mark" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 2.5v19"/></symbol>
+<symbol id="i-mark" viewBox="0 0 24 24"><rect x="3" y="9.5" width="18" height="10.5" rx="2"/><path d="M3.4 9.2 2.7 5.6l17.2-2.4.9 3.3M7.6 4.8l1.5 3.9M12.6 4.1l1.5 3.9M17.4 3.5l1.5 3.9"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.8" y="5.5" width="3.6" height="13" rx=".7" fill="currentColor" stroke="none"/><rect x="13.6" y="5.5" width="3.6" height="13" rx=".7" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-start" viewBox="0 0 24 24"><path d="M6.5 5.5v13"/><path d="M18 6v12l-8.5-6z" fill="currentColor"/></symbol>
@@ -216,33 +316,66 @@ input[type=color]{width:100%;height:26px;border:1px solid #303137;border-radius:
 <symbol id="i-t-slidel" viewBox="0 0 24 24"><path d="M19 12H6M10.5 7.5 6 12l4.5 4.5"/></symbol>
 <symbol id="i-t-slider" viewBox="0 0 24 24"><path d="M5 12h13M13.5 7.5 18 12l-4.5 4.5"/></symbol>
 <symbol id="i-t-zoom" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><rect x="8.5" y="8.5" width="7" height="7" rx="1"/></symbol>
+<symbol id="i-sidebar-l" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14"/></symbol>
+<symbol id="i-sidebar-r" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></symbol>
+<symbol id="i-kbd" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="2"/><path d="M6.8 10h.01M10.3 10h.01M13.8 10h.01M17.3 10h.01M8 14h8"/></symbol>
+<symbol id="i-connect" viewBox="0 0 24 24"><rect x="4" y="4" width="9" height="5" rx="1"/><path d="M8.5 9v4"/><rect x="3" y="13" width="18" height="6.5" rx="1"/></symbol>
+<symbol id="i-insert" viewBox="0 0 24 24"><rect x="3" y="14" width="5.5" height="5.5" rx="1"/><rect x="15.5" y="14" width="5.5" height="5.5" rx="1"/><path d="M12 4v9M8.5 9.5 12 13l3.5-3.5"/></symbol>
+<symbol id="i-append" viewBox="0 0 24 24"><rect x="3" y="14" width="11" height="5.5" rx="1"/><rect x="16" y="14" width="5" height="5.5" rx="1" fill="currentColor"/><path d="M18.5 4v6.5M15.8 8 18.5 10.7 21.2 8"/></symbol>
+<symbol id="i-overwrite" viewBox="0 0 24 24"><rect x="3" y="14.5" width="18" height="5" rx="1"/><rect x="8" y="9" width="8" height="5.5" rx="1" fill="currentColor"/><path d="M12 2.8v3.6M9.8 4.6 12 6.8l2.2-2.2"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="1.6"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+<symbol id="i-detach" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="7" rx="1.5"/><path d="M12 14.5v5M8.6 17l3.4 3 3.4-3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V5h5v2M7 7l.8 12.2h8.4L17 7M10.5 10.5v5.5M13.5 10.5v5.5"/></symbol>
+<symbol id="i-skim" viewBox="0 0 24 24"><path d="M2.8 12S6 6 12 6s9.2 6 9.2 6-3.2 6-9.2 6S2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+<symbol id="i-clips" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="6" rx="1.2"/><rect x="3.5" y="13" width="17" height="6" rx="1.2"/><path d="M7 8h5M7 16h8"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></symbol>
+<symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9"/></symbol>
+<symbol id="i-trim" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16M3.5 12H8M16 12h4.5"/><path d="M5.5 9.5 3.5 12l2 2.5M18.5 9.5l2 2.5-2 2.5"/></symbol>
+<symbol id="i-range" viewBox="0 0 24 24"><path d="M5 5.5v13M19 5.5v13M5 12h14"/><path d="M8.5 8.8 5 12l3.5 3.2M15.5 8.8 19 12l-3.5 3.2"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5M10.5 8v5"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V6.5a1.3 1.3 0 0 1 2.6 0V11M10.6 10.5V5a1.3 1.3 0 0 1 2.6 0v5.5M13.2 10.5V6a1.3 1.3 0 0 1 2.6 0v6M15.8 9.5a1.3 1.3 0 0 1 2.6 0V14a6 6 0 0 1-6 6h-1A5.5 5.5 0 0 1 7 17l-3-4.5a1.3 1.3 0 0 1 2.2-1.4L8 13"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+<symbol id="i-safe" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1"/><rect x="6.8" y="8" width="10.4" height="8" rx=".5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.9v.1"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><rect x="3.5" y="6" width="12" height="12" rx="2"/><path d="m15.5 10.5 5-2.5v8l-5-2.5z"/></symbol>
 </svg>
 <div id="app">
   <header id="top">
-    <div class="logo"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg>Cutline</div>
-    <button id="bProj" title="Projekty (zapisane lokalnie)"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Projekty</span></button>
-    <button id="bImport" class="pri"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span class="lbl">Importuj media</span></button>
-    <button id="bTitle" title="Dodaj tytuł nad osią w miejscu głowicy"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg><span class="lbl">Tytuł</span></button>
+    <div class="logo"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg> Cutline</div>
+    <button id="bSideB" class="tg on" title="Biblioteka (przełącz panel)" aria-label="Biblioteka (przełącz panel)"><svg class="i" aria-hidden="true"><use href="#i-sidebar-l"/></svg></button>
     <span class="sep"></span>
-    <button id="bUndo" title="Cofnij (Ctrl+Z)"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span class="lbl">Cofnij</span></button>
-    <button id="bRedo" title="Ponów (Ctrl+Shift+Z)"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg><span class="lbl">Ponów</span></button>
+    <button id="bImport" title="Importuj media" aria-label="Importuj media"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></button>
+    <button id="bTitle" title="Dodaj tytuł nad osią w miejscu głowicy" aria-label="Tytuł"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg></button>
+    <button id="bProj" title="Projekty (zapisane lokalnie)" aria-label="Projekty"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></button>
+    <span class="sep"></span>
+    <button id="bUndo" title="Cofnij (Ctrl+Z)" aria-label="Cofnij"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg></button>
+    <button id="bRedo" title="Ponów (Ctrl+Shift+Z)" aria-label="Ponów"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg></button>
     <span class="sp"></span>
-    <div class="seg" id="langSw" role="group" aria-label="Język / Language"><button data-lang="pl" title="Polski">PL</button><button data-lang="en" title="English">EN</button></div>
     <span id="stat"></span>
+    <div class="seg" id="langSw" role="group" aria-label="Język / Language"><button data-lang="pl" title="Polski">PL</button><button data-lang="en" title="English">EN</button></div>
+    <button id="bKeys" title="Skróty klawiszowe (?)" aria-label="Skróty klawiszowe"><svg class="i" aria-hidden="true"><use href="#i-kbd"/></svg></button>
+    <button id="bSideI" class="tg on" title="Inspektor (przełącz panel)" aria-label="Inspektor (przełącz panel)"><svg class="i" aria-hidden="true"><use href="#i-sidebar-r"/></svg></button>
     <button id="bInstall" class="pri" style="display:none"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Zainstaluj</button>
-    <button id="bExport" class="pri"><svg class="i" aria-hidden="true"><use href="#i-export"/></svg><span class="lbl">Eksportuj</span></button>
+    <button id="bExport" class="pri" title="Udostępnij / eksportuj film"><svg class="i" aria-hidden="true"><use href="#i-export"/></svg><span class="lbl">Eksportuj</span></button>
   </header>
 
   <main id="mid">
     <section class="panel" id="browser">
       <div class="ph"><div class="tabs"><button id="tabM" class="on">Media</button><button id="tabT">Przejścia</button></div><span id="mcount"></span></div>
+      <div id="bbar">
+        <select id="bFilter" aria-label="Filtr"><option value="all">Wszystkie klipy</option><option value="fav">Ulubione</option><option value="nrej">Bez odrzuconych</option></select>
+        <label class="bsearch"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="bSearch" type="text" placeholder="Szukaj" aria-label="Szukaj"></label>
+        <button id="bView" title="Widok listy / siatki" aria-label="Widok listy / siatki"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg></button>
+      </div>
       <div class="grid" id="mediaGrid"></div>
       <div class="grid" id="trGrid" style="display:none"></div>
       <div class="hint" id="bhint">Przeciągnij pliki tutaj lub użyj „Importuj media”. Stuknij + na kafelku, by dołączyć klip na końcu osi, albo przeciągnij go na oś.</div>
     </section>
     <section class="panel" id="viewer">
-      <div class="ph"><input id="pname" type="text" value="Projekt" aria-label="Nazwa projektu" maxlength="60"><span>1280×720 · 30 kl./s</span></div>
-      <div id="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
+      <div class="ph"><input id="pname" type="text" value="Projekt" aria-label="Nazwa projektu" maxlength="60"><span class="vopt"><span class="res">1280×720 · 30p</span><button id="bSafe" title="Pokaż strefy bezpieczne" aria-label="Pokaż strefy bezpieczne"><svg class="i" aria-hidden="true"><use href="#i-safe"/></svg></button><select id="vZoom" aria-label="Powiększenie podglądu"><option value="fit">Dopasuj</option><option value="0.5">50%</option><option value="1">100%</option></select></span></div>
+      <div id="vwrap"><div id="stage"><canvas id="cv" width="1280" height="720"></canvas><div id="safe"><i class="a"></i><i class="t"></i></div></div><div id="meters" title="Poziom dźwięku" aria-label="Poziom dźwięku"><canvas id="mtr" width="26" height="100"></canvas></div></div>
       <div id="transport">
         <span id="tcnow">00:00:00:00</span>
         <button id="bStart" title="Na początek (Home)"><svg class="i" aria-hidden="true"><use href="#i-start"/></svg></button>
@@ -259,25 +392,32 @@ input[type=color]{width:100%;height:26px;border:1px solid #303137;border-radius:
 
   <section id="timeline">
     <div id="tlbar">
-      <button id="tSel" class="on" title="Narzędzie wyboru (A)"><svg class="i" aria-hidden="true"><use href="#i-select"/></svg><span class="lbl">Wybierz</span></button>
-      <button id="tBlade" title="Ostrze (B) – dotknij klip, aby go przeciąć"><svg class="i" aria-hidden="true"><use href="#i-blade"/></svg><span class="lbl">Ostrze</span></button>
+      <button id="tTool" class="tool" title="Narzędzie" aria-label="Narzędzie" aria-haspopup="true"><svg class="i" aria-hidden="true"><use href="#i-select"/></svg><svg class="i ch" aria-hidden="true"><use href="#i-chev-d"/></svg></button>
       <span class="sep"></span>
-      <button id="oApp" title="Dołącz zaznaczone media na końcu głównej ścieżki (E)">Dołącz</button>
-      <button id="oIns" title="Wstaw w miejscu głowicy (W)">Wstaw</button>
-      <button id="oCon" title="Połącz nad głowicą (Q)">Połącz</button>
+      <button id="oCon" title="Połącz nad głowicą (Q)" aria-label="Połącz"><svg class="i" aria-hidden="true"><use href="#i-connect"/></svg></button>
+      <button id="oIns" title="Wstaw w miejscu głowicy (W)" aria-label="Wstaw"><svg class="i" aria-hidden="true"><use href="#i-insert"/></svg></button>
+      <button id="oApp" title="Dołącz zaznaczone media na końcu głównej ścieżki (E)" aria-label="Dołącz"><svg class="i" aria-hidden="true"><use href="#i-append"/></svg></button>
+      <button id="oOvr" title="Nadpisz w miejscu głowicy (D)" aria-label="Nadpisz"><svg class="i" aria-hidden="true"><use href="#i-overwrite"/></svg></button>
       <span class="sep"></span>
-      <button id="oSplit" title="Podziel w miejscu głowicy (Ctrl+B)">Podziel</button>
-      <button id="oTrans" title="Dodaj przejście (Ctrl+T)">Przejście</button>
-      <button id="oDup" title="Duplikuj (Ctrl+D)">Duplikuj</button>
-      <button id="oDet" title="Rozdziel dźwięk od wideo na osobną ścieżkę audio (Ctrl+Shift+S)">Rozdziel dźwięk</button>
+      <button id="oSplit" title="Podziel w miejscu głowicy (Ctrl+B)" aria-label="Podziel"><svg class="i" aria-hidden="true"><use href="#i-blade"/></svg></button>
+      <button id="oTrans" title="Dodaj przejście (Ctrl+T)" aria-label="Przejście"><svg class="i" aria-hidden="true"><use href="#i-t-dissolve"/></svg></button>
+      <button id="oDup" title="Duplikuj (Ctrl+D)" aria-label="Duplikuj"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg></button>
+      <button id="oDet" title="Rozdziel dźwięk od wideo na osobną ścieżkę audio (Ctrl+Shift+S)" aria-label="Rozdziel dźwięk"><svg class="i" aria-hidden="true"><use href="#i-detach"/></svg></button>
       <button id="oMark" title="Marker (M)" aria-label="Marker"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg></button>
-      <button id="oDel" title="Usuń zaznaczone (Delete)">Usuń</button>
-      <button id="oSnap" class="on" title="Przyciąganie (N)" aria-label="Przyciąganie"><svg class="i" aria-hidden="true"><use href="#i-magnet"/></svg></button>
+      <button id="oDel" title="Usuń zaznaczone (Delete)" aria-label="Usuń"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button>
       <span class="sp"></span>
+      <button id="oSkim" class="on" title="Skimming (S): podgląd pod kursorem bez przesuwania głowicy" aria-label="Skimming"><svg class="i" aria-hidden="true"><use href="#i-skim"/></svg></button>
+      <button id="oSnap" class="on" title="Przyciąganie (N)" aria-label="Przyciąganie"><svg class="i" aria-hidden="true"><use href="#i-magnet"/></svg></button>
+      <button id="oApr" title="Wygląd klipów" aria-label="Wygląd klipów" aria-haspopup="true"><svg class="i" aria-hidden="true"><use href="#i-clips"/></svg></button>
+      <span class="sep"></span>
       <button id="zOut" title="Oddal (-)" aria-label="Oddal"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button>
       <input id="zoom" type="range" min="0" max="100" value="45" aria-label="Zoom">
       <button id="zIn" title="Przybliż (+)" aria-label="Przybliż"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+      <button id="zFit" title="Dopasuj do okna (Shift+Z)" aria-label="Dopasuj do okna"><svg class="i" aria-hidden="true"><use href="#i-fit"/></svg></button>
     </div>
+    <div id="tlhead"><b id="tlname"></b><span class="tcl" id="tltc">00:00:00:00</span></div>
+    <div class="pop" id="toolMenu" style="left:8px;top:40px"></div>
+    <div class="pop" id="appMenu" style="right:150px;top:40px"></div>
     <div id="tlbody">
       <div id="gutter"></div>
       <div id="tlscroll">
@@ -290,6 +430,7 @@ input[type=color]{width:100%;height:26px;border:1px solid #303137;border-radius:
           <div class="lane au" style="top:240px;height:36px"></div>
           <div class="lane au" style="top:276px;height:36px"></div>
           <div id="ruler"></div>
+          <div id="rng"><i></i></div>
           <div id="skim"></div>
           <div id="phd"></div>
         </div>
@@ -316,7 +457,8 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if
   try{const v=localStorage.getItem('cutline.lang');if(v==='pl'||v==='en')return v;}catch(e){}
   return /^pl\b/i.test(navigator.language||'')?'pl':'en';})();
 document.documentElement.lang=LANG;
-const EN={"Projekty": "Projects", "Projekty (zapisane lokalnie)": "Projects (saved locally)", "Importuj media": "Import media", "Tytuł": "Title", "Dodaj tytuł nad osią w miejscu głowicy": "Add a title above the timeline at the playhead", "Cofnij": "Undo", "Ponów": "Redo", "Zainstaluj": "Install", "Eksportuj": "Export", "Przejścia": "Transitions", "Biblioteka": "Library", "Podgląd": "Viewer", "Inspektor": "Inspector", "Nazwa projektu": "Project name", "1280×720 · 30 kl./s": "1280×720 · 30 fps", "elem.": "items", "Na początek (Home)": "Go to start (Home)", "Odtwarzaj / pauza (Spacja)": "Play / pause (Space)", "Na koniec (End)": "Go to end (End)", "Wybierz": "Select", "Narzędzie wyboru (A)": "Select tool (A)", "Ostrze": "Blade", "Ostrze (B) – dotknij klip, aby go przeciąć": "Blade (B) – click a clip to cut it", "Dołącz": "Append", "Dołącz zaznaczone media na końcu głównej ścieżki (E)": "Append selected media to the end of the primary storyline (E)", "Wstaw": "Insert", "Wstaw w miejscu głowicy (W)": "Insert at the playhead (W)", "Połącz": "Connect", "Połącz nad głowicą (Q)": "Connect above at the playhead (Q)", "Podziel": "Split", "Podziel w miejscu głowicy (Ctrl+B)": "Split at the playhead (Ctrl+B)", "Przejście": "Transition", "Dodaj przejście (Ctrl+T)": "Add transition (Ctrl+T)", "Duplikuj": "Duplicate", "Rozdziel dźwięk": "Detach audio", "Rozdziel dźwięk od wideo na osobną ścieżkę audio (Ctrl+Shift+S)": "Detach audio from video onto its own audio lane (Ctrl+Shift+S)", "Usuń": "Delete", "Usuń zaznaczone (Delete)": "Delete selection (Delete)", "Przyciąganie": "Snapping", "Oddal": "Zoom out", "Przybliż": "Zoom in", "Połączony": "Connected", "Główna ścieżka": "Primary storyline", "(magnetyczna)": "(magnetic)", "Wycisz ścieżkę": "Mute track", "Głośność ścieżki": "Track volume", "Dołącz na końcu osi": "Append at the end of the timeline", "Upuść pliki, aby zaimportować": "Drop files to import", "(brak pliku)": "(file missing)", "(otwarty)": "(open)", "Przeciągnij pliki tutaj lub użyj „Importuj media”. Stuknij + na kafelku, by dołączyć klip na końcu osi, albo przeciągnij go na oś.": "Drag files here or use “Import media”. Tap + on a tile to append the clip to the end of the timeline, or drag it onto the timeline.", "Zaznacz klip (lub ustaw głowicę przy cięciu) i stuknij przejście – zostanie nałożone na początek klipu. Możesz też przeciągnąć je na granicę klipów.": "Select a clip (or place the playhead at a cut) and tap a transition – it is applied to the start of the clip. You can also drag it onto the boundary between clips.", "Przenikanie": "Dissolve", "Zanik przez czerń": "Dip to black", "Wycieranie z lewej": "Wipe from left", "Wycieranie z prawej": "Wipe from right", "Wycieranie od dołu": "Wipe from bottom", "Przesunięcie w lewo": "Slide left", "Przesunięcie w prawo": "Slide right", "Powiększenie": "Zoom", "Usuń przejście": "Remove transition", "Przejście:": "Transition:", "Rodzaj": "Type", "Przejście jest wyśrodkowane na cięciu. Jeśli klip nie ma zapasu materiału za punktem wyjścia, używana jest zamrożona klatka. Dźwięk jest płynnie zmiksowany.": "The transition is centered on the cut. If a clip has no spare footage past its out point, a frozen frame is used. Audio is cross-faded smoothly.", "Zaznacz klip na osi czasu, aby edytować jego właściwości: przezroczystość, skalę, kolor, efekty, prędkość, głośność i wygaszanie.": "Select a clip on the timeline to edit its properties: opacity, scale, color, effects, speed, volume and fades.", "Wskazówka: kliknij dwukrotnie etykietę parametru, aby przywrócić wartość domyślną.": "Tip: double-click a parameter label to reset it to its default.", "Zaznaczono klipów:": "Clips selected:", "Użyj Usuń lub Duplikuj na pasku osi czasu.": "Use Delete or Duplicate on the timeline toolbar.", "dźwięk z wideo": "audio from video", "wideo": "video", "zdjęcie": "image", "dźwięk": "audio", "generator": "generator", "Wideo": "Video", "Dźwięk": "Audio", "Efekty": "Effects", "Korekcja koloru": "Color correction", "Czas": "Time", "Czas trwania": "Duration", "Długość": "Length", "Rozmiar": "Size", "Kolor": "Color", "Tekst": "Text", "Animacja": "Animation", "Płynna": "Smooth", "Liniowa": "Linear", "Powolny najazd kamery (skala i pozycja)": "Slow camera push-in (scale and position)", "Interpolacja": "Interpolation", "Usuń animację klipu": "Remove clip animation", "Poprzednia klatka kluczowa": "Previous keyframe", "Następna klatka kluczowa": "Next keyframe", "Klatka kluczowa w miejscu głowicy": "Keyframe at the playhead", "Przezroczyst.": "Opacity", "Skala": "Scale", "Obrót": "Rotation", "Pozycja X": "Position X", "Pozycja Y": "Position Y", "Prędkość": "Speed", "Głośność": "Volume", "Narastanie": "Fade in", "Wygaszanie": "Fade out", "Jasność": "Brightness", "Kontrast": "Contrast", "Nasycenie": "Saturation", "Odcień": "Hue", "Rozmycie": "Blur", "Czerń i biel": "Black & white", "Eksport filmu": "Export video", "Jakość": "Quality", "Standardowa (6 Mb/s)": "Standard (6 Mb/s)", "Wysoka (12 Mb/s)": "High (12 Mb/s)", "Maksymalna (20 Mb/s)": "Maximum (20 Mb/s)", "Anuluj": "Cancel", "Zamknij": "Close", "Pobierz": "Download", "Otwórz": "Open", "Nowy projekt": "New project", "Na pewno?": "Sure?", "Ta przeglądarka nie zapisuje MP4 bezpośrednio (potrzebny Chrome/Edge 126+, Safari lub nowszy Chrome na Androidzie). Użyj WebM albo otwórz Cutline w nowszej przeglądarce.": "This browser cannot write MP4 directly (needs Chrome/Edge 126+, Safari, or a recent Chrome on Android). Use WebM or open Cutline in a newer browser.", "Film (": "Video (", ") jest kodowany klatka po klatce, szybciej niż w czasie rzeczywistym. Karta nie musi być na wierzchu.": ") is encoded frame by frame, faster than real time. The tab does not need to be in front.", ") jest nagrywany w czasie rzeczywistym – pozostaw kartę widoczną do końca.": ") is recorded in real time – keep the tab visible until it finishes.", "Eksportowanie MP4…": "Exporting MP4…", "Przygotowanie…": "Preparing…", "Eksportowanie…": "Exporting…", "Kodowanie dźwięku…": "Encoding audio…", "Miksowanie dźwięku…": "Mixing audio…", "Film jest renderowany w czasie rzeczywistym. Pozostaw tę kartę widoczną do końca.": "The video is rendered in real time. Keep this tab visible until it finishes.", "Gotowe –": "Done –", "Jeśli pobieranie jest zablokowane, przytrzymaj/kliknij prawym przyciskiem wideo i wybierz „Zapisz wideo jako…”.": "If downloading is blocked, long-press or right-click the video and choose “Save video as…”.", "Zapisane lokalnie w tej przeglądarce wraz z plikami mediów": "Saved locally in this browser together with the media files", ". Działa offline.": ". Works offline.", "· klipów:": "· clips:", "· plików:": "· files:", "· zajęte": "· used", "Instalacja: w Chrome/Edge użyj przycisku „Zainstaluj”; na iPhonie Udostępnij → „Do ekranu początkowego”.": "To install: in Chrome/Edge use the “Install” button; on iPhone use Share → “Add to Home Screen”.", "Zapis lokalny jest niedostępny w tym widoku przeglądarki (np. tryb prywatny albo osadzona ramka). Możesz zapisywać projekt do pliku albo otworzyć aplikację w osobnej karcie lub zainstalować ją jako PWA.": "Local saving is not available in this browser view (for example private mode or an embedded frame). You can save the project to a file, or open the app in its own tab or install it as a PWA.", "Plik projektu (.cutline)": "Project file (.cutline)", "Dołącz pliki mediów (pełna kopia, większy plik)": "Include media files (full copy, larger file)", "Zapisz do pliku": "Save to file", "Otwórz z pliku": "Open from file", "Brak klipu do podziału w miejscu głowicy": "No clip to split at the playhead", "Brak miejsca na urządzeniu – usuń stare projekty": "Not enough device storage – delete old projects", "Brak obsługiwanego formatu eksportu": "No supported export format", "Błąd zapisu": "Save error", "Dodano:": "Added:", "Dodano na ścieżkę audio A": "Added to audio track A", "Dźwięk rozdzielony na ścieżkę audio": "Audio detached to an audio lane", "Eksport MP4 nie powiódł się:": "MP4 export failed:", "Eksport anulowany": "Export cancelled", "Najpierw zaznacz media w bibliotece": "Select media in the library first", "Nie można wczytać pliku:": "Cannot load file:", "Nie można wczytać": "Cannot load", "Nie udało się uruchomić kodera": "Could not start the encoder", "Nie udało się zapisać pliku": "Could not save the file", "Nieobsługiwany typ pliku:": "Unsupported file type:", "Odtworzono brakujący plik:": "Restored missing file:", "Otwarto projekt z pliku": "Project opened from file", "Otwieranie…": "Opening…", "Otwarto projekt – brakuje plików mediów:": "Project opened – missing media files:", "(zaimportuj je ponownie, zostaną dopasowane po nazwie)": "(import them again; they will be matched by name)", "Oś czasu jest pusta": "The timeline is empty", "Plik projektu:": "Project file:", "Potrzebne są co najmniej dwa klipy na głównej ścieżce": "At least two clips are needed on the primary storyline", "Projekt zapisany": "Project saved", "Ta przeglądarka nie obsługuje eksportu": "This browser does not support export", "Ten format nie jest obsługiwany": "This format is not supported", "To nie jest poprawny plik projektu Cutline": "This is not a valid Cutline project file", "Tryb offline – wszystko działa lokalnie": "Offline mode – everything runs locally", "Upuść na granicę między dwoma klipami": "Drop on the boundary between two clips", "Ustaw głowicę w obrębie klipu": "Place the playhead within the clip", "Zainstalowano Cutline": "Cutline installed", "Zaimportowano:": "Imported:", "Zapis lokalny niedostępny": "Local saving unavailable", "Zapisano ✓": "Saved ✓", "Zapisywanie…": "Saving…", "Zaznacz klip wideo, aby rozdzielić dźwięk": "Select a video clip to detach its audio", "Zduplikowano": "Duplicated", "Gradient animowany": "Animated gradient", "Plansza kolorowa": "Color card", "Wzorzec testowy": "Test pattern", "Przykładowy projekt": "Sample project", "Projekt": "Project", "Twój tytuł": "Your title", "Cutline\nedytor wideo w przeglądarce": "Cutline\nvideo editor in the browser", "Cutline – edytor wideo w przeglądarce": "Cutline – video editor in the browser"};
+const L=(pl,en)=>LANG==='pl'?pl:en;
+const EN={"Biblioteka (przełącz panel)": "Library (toggle panel)", "Inspektor (przełącz panel)": "Inspector (toggle panel)", "Skróty klawiszowe (?)": "Keyboard shortcuts (?)", "Skróty klawiszowe": "Keyboard shortcuts", "Udostępnij / eksportuj film": "Share / export movie", "Narzędzie": "Tool", "Nadpisz w miejscu głowicy (D)": "Overwrite at the playhead (D)", "Nadpisz": "Overwrite", "Skimming (S): podgląd pod kursorem bez przesuwania głowicy": "Skimming (S): preview under the cursor without moving the playhead", "Wygląd klipów": "Clip appearance", "Dopasuj do okna (Shift+Z)": "Fit to window (Shift+Z)", "Dopasuj do okna": "Fit to window", "Dopasuj": "Fit", "Wszystkie klipy": "All clips", "Ulubione": "Favorites", "Bez odrzuconych": "Hide rejected", "Filtr": "Filter", "Szukaj": "Search", "Widok listy / siatki": "List / grid view", "Pokaż strefy bezpieczne": "Show safe zones", "Powiększenie podglądu": "Viewer zoom", "Poziom dźwięku": "Audio level", "Projekty": "Projects", "Projekty (zapisane lokalnie)": "Projects (saved locally)", "Importuj media": "Import media", "Tytuł": "Title", "Dodaj tytuł nad osią w miejscu głowicy": "Add a title above the timeline at the playhead", "Cofnij": "Undo", "Ponów": "Redo", "Zainstaluj": "Install", "Eksportuj": "Export", "Przejścia": "Transitions", "Biblioteka": "Library", "Podgląd": "Viewer", "Inspektor": "Inspector", "Nazwa projektu": "Project name", "1280×720 · 30 kl./s": "1280×720 · 30 fps", "elem.": "items", "Na początek (Home)": "Go to start (Home)", "Odtwarzaj / pauza (Spacja)": "Play / pause (Space)", "Na koniec (End)": "Go to end (End)", "Wybierz": "Select", "Narzędzie wyboru (A)": "Select tool (A)", "Ostrze": "Blade", "Ostrze (B) – dotknij klip, aby go przeciąć": "Blade (B) – click a clip to cut it", "Dołącz": "Append", "Dołącz zaznaczone media na końcu głównej ścieżki (E)": "Append selected media to the end of the primary storyline (E)", "Wstaw": "Insert", "Wstaw w miejscu głowicy (W)": "Insert at the playhead (W)", "Połącz": "Connect", "Połącz nad głowicą (Q)": "Connect above at the playhead (Q)", "Podziel": "Split", "Podziel w miejscu głowicy (Ctrl+B)": "Split at the playhead (Ctrl+B)", "Przejście": "Transition", "Dodaj przejście (Ctrl+T)": "Add transition (Ctrl+T)", "Duplikuj": "Duplicate", "Rozdziel dźwięk": "Detach audio", "Rozdziel dźwięk od wideo na osobną ścieżkę audio (Ctrl+Shift+S)": "Detach audio from video onto its own audio lane (Ctrl+Shift+S)", "Usuń": "Delete", "Usuń zaznaczone (Delete)": "Delete selection (Delete)", "Przyciąganie": "Snapping", "Oddal": "Zoom out", "Przybliż": "Zoom in", "Połączony": "Connected", "Główna ścieżka": "Primary storyline", "(magnetyczna)": "(magnetic)", "Wycisz ścieżkę": "Mute track", "Głośność ścieżki": "Track volume", "Dołącz na końcu osi": "Append at the end of the timeline", "Upuść pliki, aby zaimportować": "Drop files to import", "(brak pliku)": "(file missing)", "(otwarty)": "(open)", "Przeciągnij pliki tutaj lub użyj „Importuj media”. Stuknij + na kafelku, by dołączyć klip na końcu osi, albo przeciągnij go na oś.": "Drag files here or use “Import media”. Tap + on a tile to append the clip to the end of the timeline, or drag it onto the timeline.", "Zaznacz klip (lub ustaw głowicę przy cięciu) i stuknij przejście – zostanie nałożone na początek klipu. Możesz też przeciągnąć je na granicę klipów.": "Select a clip (or place the playhead at a cut) and tap a transition – it is applied to the start of the clip. You can also drag it onto the boundary between clips.", "Przenikanie": "Dissolve", "Zanik przez czerń": "Dip to black", "Wycieranie z lewej": "Wipe from left", "Wycieranie z prawej": "Wipe from right", "Wycieranie od dołu": "Wipe from bottom", "Przesunięcie w lewo": "Slide left", "Przesunięcie w prawo": "Slide right", "Powiększenie": "Zoom", "Usuń przejście": "Remove transition", "Przejście:": "Transition:", "Rodzaj": "Type", "Przejście jest wyśrodkowane na cięciu. Jeśli klip nie ma zapasu materiału za punktem wyjścia, używana jest zamrożona klatka. Dźwięk jest płynnie zmiksowany.": "The transition is centered on the cut. If a clip has no spare footage past its out point, a frozen frame is used. Audio is cross-faded smoothly.", "Zaznacz klip na osi czasu, aby edytować jego właściwości: przezroczystość, skalę, kolor, efekty, prędkość, głośność i wygaszanie.": "Select a clip on the timeline to edit its properties: opacity, scale, color, effects, speed, volume and fades.", "Wskazówka: kliknij dwukrotnie etykietę parametru, aby przywrócić wartość domyślną.": "Tip: double-click a parameter label to reset it to its default.", "Zaznaczono klipów:": "Clips selected:", "Użyj Usuń lub Duplikuj na pasku osi czasu.": "Use Delete or Duplicate on the timeline toolbar.", "dźwięk z wideo": "audio from video", "wideo": "video", "zdjęcie": "image", "dźwięk": "audio", "generator": "generator", "Wideo": "Video", "Dźwięk": "Audio", "Efekty": "Effects", "Korekcja koloru": "Color correction", "Czas": "Time", "Czas trwania": "Duration", "Długość": "Length", "Rozmiar": "Size", "Kolor": "Color", "Tekst": "Text", "Animacja": "Animation", "Płynna": "Smooth", "Liniowa": "Linear", "Powolny najazd kamery (skala i pozycja)": "Slow camera push-in (scale and position)", "Interpolacja": "Interpolation", "Usuń animację klipu": "Remove clip animation", "Poprzednia klatka kluczowa": "Previous keyframe", "Następna klatka kluczowa": "Next keyframe", "Klatka kluczowa w miejscu głowicy": "Keyframe at the playhead", "Przezroczyst.": "Opacity", "Skala": "Scale", "Obrót": "Rotation", "Pozycja X": "Position X", "Pozycja Y": "Position Y", "Prędkość": "Speed", "Głośność": "Volume", "Narastanie": "Fade in", "Wygaszanie": "Fade out", "Jasność": "Brightness", "Kontrast": "Contrast", "Nasycenie": "Saturation", "Odcień": "Hue", "Rozmycie": "Blur", "Czerń i biel": "Black & white", "Eksport filmu": "Export video", "Jakość": "Quality", "Standardowa (6 Mb/s)": "Standard (6 Mb/s)", "Wysoka (12 Mb/s)": "High (12 Mb/s)", "Maksymalna (20 Mb/s)": "Maximum (20 Mb/s)", "Anuluj": "Cancel", "Zamknij": "Close", "Pobierz": "Download", "Otwórz": "Open", "Nowy projekt": "New project", "Na pewno?": "Sure?", "Ta przeglądarka nie zapisuje MP4 bezpośrednio (potrzebny Chrome/Edge 126+, Safari lub nowszy Chrome na Androidzie). Użyj WebM albo otwórz Cutline w nowszej przeglądarce.": "This browser cannot write MP4 directly (needs Chrome/Edge 126+, Safari, or a recent Chrome on Android). Use WebM or open Cutline in a newer browser.", "Film (": "Video (", ") jest kodowany klatka po klatce, szybciej niż w czasie rzeczywistym. Karta nie musi być na wierzchu.": ") is encoded frame by frame, faster than real time. The tab does not need to be in front.", ") jest nagrywany w czasie rzeczywistym – pozostaw kartę widoczną do końca.": ") is recorded in real time – keep the tab visible until it finishes.", "Eksportowanie MP4…": "Exporting MP4…", "Przygotowanie…": "Preparing…", "Eksportowanie…": "Exporting…", "Kodowanie dźwięku…": "Encoding audio…", "Miksowanie dźwięku…": "Mixing audio…", "Film jest renderowany w czasie rzeczywistym. Pozostaw tę kartę widoczną do końca.": "The video is rendered in real time. Keep this tab visible until it finishes.", "Gotowe –": "Done –", "Jeśli pobieranie jest zablokowane, przytrzymaj/kliknij prawym przyciskiem wideo i wybierz „Zapisz wideo jako…”.": "If downloading is blocked, long-press or right-click the video and choose “Save video as…”.", "Zapisane lokalnie w tej przeglądarce wraz z plikami mediów": "Saved locally in this browser together with the media files", ". Działa offline.": ". Works offline.", "· klipów:": "· clips:", "· plików:": "· files:", "· zajęte": "· used", "Instalacja: w Chrome/Edge użyj przycisku „Zainstaluj”; na iPhonie Udostępnij → „Do ekranu początkowego”.": "To install: in Chrome/Edge use the “Install” button; on iPhone use Share → “Add to Home Screen”.", "Zapis lokalny jest niedostępny w tym widoku przeglądarki (np. tryb prywatny albo osadzona ramka). Możesz zapisywać projekt do pliku albo otworzyć aplikację w osobnej karcie lub zainstalować ją jako PWA.": "Local saving is not available in this browser view (for example private mode or an embedded frame). You can save the project to a file, or open the app in its own tab or install it as a PWA.", "Plik projektu (.cutline)": "Project file (.cutline)", "Dołącz pliki mediów (pełna kopia, większy plik)": "Include media files (full copy, larger file)", "Zapisz do pliku": "Save to file", "Otwórz z pliku": "Open from file", "Brak klipu do podziału w miejscu głowicy": "No clip to split at the playhead", "Brak miejsca na urządzeniu – usuń stare projekty": "Not enough device storage – delete old projects", "Brak obsługiwanego formatu eksportu": "No supported export format", "Błąd zapisu": "Save error", "Dodano:": "Added:", "Dodano na ścieżkę audio A": "Added to audio track A", "Dźwięk rozdzielony na ścieżkę audio": "Audio detached to an audio lane", "Eksport MP4 nie powiódł się:": "MP4 export failed:", "Eksport anulowany": "Export cancelled", "Najpierw zaznacz media w bibliotece": "Select media in the library first", "Nie można wczytać pliku:": "Cannot load file:", "Nie można wczytać": "Cannot load", "Nie udało się uruchomić kodera": "Could not start the encoder", "Nie udało się zapisać pliku": "Could not save the file", "Nieobsługiwany typ pliku:": "Unsupported file type:", "Odtworzono brakujący plik:": "Restored missing file:", "Otwarto projekt z pliku": "Project opened from file", "Otwieranie…": "Opening…", "Otwarto projekt – brakuje plików mediów:": "Project opened – missing media files:", "(zaimportuj je ponownie, zostaną dopasowane po nazwie)": "(import them again; they will be matched by name)", "Oś czasu jest pusta": "The timeline is empty", "Plik projektu:": "Project file:", "Potrzebne są co najmniej dwa klipy na głównej ścieżce": "At least two clips are needed on the primary storyline", "Projekt zapisany": "Project saved", "Ta przeglądarka nie obsługuje eksportu": "This browser does not support export", "Ten format nie jest obsługiwany": "This format is not supported", "To nie jest poprawny plik projektu Cutline": "This is not a valid Cutline project file", "Tryb offline – wszystko działa lokalnie": "Offline mode – everything runs locally", "Upuść na granicę między dwoma klipami": "Drop on the boundary between two clips", "Ustaw głowicę w obrębie klipu": "Place the playhead within the clip", "Zainstalowano Cutline": "Cutline installed", "Zaimportowano:": "Imported:", "Zapis lokalny niedostępny": "Local saving unavailable", "Zapisano ✓": "Saved ✓", "Zapisywanie…": "Saving…", "Zaznacz klip wideo, aby rozdzielić dźwięk": "Select a video clip to detach its audio", "Zduplikowano": "Duplicated", "Gradient animowany": "Animated gradient", "Plansza kolorowa": "Color card", "Wzorzec testowy": "Test pattern", "Przykładowy projekt": "Sample project", "Projekt": "Project", "Twój tytuł": "Your title", "Cutline\nedytor wideo w przeglądarce": "Cutline\nvideo editor in the browser", "Cutline – edytor wideo w przeglądarce": "Cutline – video editor in the browser"};
 const ENRE=(()=>{const keys=Object.keys(EN).sort((a,b)=>b.length-a.length),L='\\p{L}\\p{N}';
   const esc=k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   return new RegExp(keys.map(k=>(/^[\p{L}\p{N}]/u.test(k)?`(?<![${L}])`:'')+esc(k)+(/[\p{L}\p{N}]$/u.test(k)?`(?![${L}])`:'')).join('|'),'gu');})();
@@ -343,6 +485,8 @@ const W=1280,H=720,FPS=30;
 let _id=1;const id=()=>'i'+(_id++);
 const S={clips:[],markers:[],sel:new Set(),selTrans:null,selMedia:null,t:0,playing:false,rate:1,pps:90,tool:'select',snap:true,exporting:false,pid:null,name:tr('Projekt'),tracks:defTracks()};
 const media=[];
+Object.assign(S,{skim:true,range:null,home:null,mview:'grid',mfilter:'all',msearch:'',itab:'v',ap:{wave:1,names:1,film:1}});
+try{const a=JSON.parse(localStorage.getItem('cutline.ap')||'null');if(a)Object.assign(S.ap,a);}catch(e){}
 const LANES={3:{y:24,h:40},2:{y:64,h:40},1:{y:104,h:40},0:{y:144,h:60},'-1':{y:204,h:36},'-2':{y:240,h:36},'-3':{y:276,h:36}};
 function defTracks(){return {'-1':{mute:0,solo:0,vol:1},'-2':{mute:0,solo:0,vol:1},'-3':{mute:0,solo:0,vol:1}};}
 const AK=['opacity','scale','x','y','rot','volume','bright','contrast','sat','blur'];
@@ -409,16 +553,16 @@ function baseMedia(){addGenMedia('gradient','Gradient animowany',10);addGenMedia
 
 /* ---------- video elements & audio ---------- */
 const els=new Map();let actx=null,adest=null,rafDraw=0;
-function routeEl(v){if(!actx||v._r)return;try{const s=actx.createMediaElementSource(v);s.connect(actx.destination);s.connect(adest);v._r=true;}catch(e){}}
+function routeEl(v){if(!actx||v._r)return;try{const s=actx.createMediaElementSource(v);s.connect(actx.destination);s.connect(adest);if(meterIn)s.connect(meterIn);v._r=true;}catch(e){}}
 function ensureAudio(){if(!actx){const A=window.AudioContext||window.webkitAudioContext;actx=new A();adest=actx.createMediaStreamDestination();
     /* bezgłośne źródło: bez niego ścieżka audio nie emituje próbek i MediaRecorder nie zapisuje nic */
     try{const k=actx.createConstantSource();k.offset.value=1e-4;k.connect(adest);k.start();}catch(e){}
-    els.forEach(routeEl);}
+    setupMeter();els.forEach(routeEl);}
   if(actx.state==='suspended')actx.resume();}
 function getEl(c){let v=els.get(c.id);if(!v){const m=M(c.mediaId);v=document.createElement('video');v.src=m.url;v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');
   v.addEventListener('seeked',redraw);v.addEventListener('loadeddata',redraw);els.set(c.id,v);routeEl(v);}return v;}
 function gc(){for(const [k,v] of els){if(!C(k)){v.pause();v.removeAttribute('src');v.load();els.delete(k);}}}
-function dropEls(){els.forEach(v=>{v.pause();v.removeAttribute('src');v.load();});els.clear();}
+function dropEls(){els.forEach(v=>{v.pause();v.removeAttribute('src');v.load();});els.clear();skv.forEach(o=>{try{o.v.removeAttribute('src');o.v.load();}catch(e){}});skv.clear();}
 function fadeF(c,lt){let a=1;if(c.fadeIn>0&&lt<c.fadeIn)a*=lt/c.fadeIn;if(c.fadeOut>0&&c.len-lt<c.fadeOut)a*=Math.max(0,(c.len-lt)/c.fadeOut);return clamp(a,0,1);}
 function srcTime(c,t){const m=M(c.mediaId),s=c.in+(t-c.start)*c.speed;return isAV(m)?clamp(s,0,Math.max(0,m.duration-.04)):s;}
 const okClip=c=>{const m=M(c.mediaId);return m&&!m.missing;};
@@ -520,8 +664,8 @@ function opConnect(m,t,lane){m=m||pick();if(!m)return;t=Math.max(0,t==null?S.t:t
   const c=newClip(m,{lane:1,start:t});c.lane=lane||freeLane(t,c.len);S.clips.push(c);selOnly(c);afterEdit();}
 function opDelete(){
   if(S.selTrans){const c=C(S.selTrans);if(c){pushUndo();c.trans=null;}S.selTrans=null;afterEdit();return;}
-  if(!S.sel.size)return;pushUndo();S.clips=S.clips.filter(c=>!S.sel.has(c.id));S.sel.clear();afterEdit();}
-function opSplit(t){t=t==null?S.t:t;const tg=S.clips.filter(c=>t>c.start+.03&&t<c.start+c.len-.03&&(!S.sel.size||S.sel.has(c.id)));
+  if(!S.sel.size){if(S.range)opRangeDelete();return;}pushUndo();S.clips=S.clips.filter(c=>!S.sel.has(c.id));S.sel.clear();afterEdit();}
+function opSplit(t,all){t=t==null?S.t:t;const tg=S.clips.filter(c=>t>c.start+.03&&t<c.start+c.len-.03&&(all||!S.sel.size||S.sel.has(c.id)));
   if(!tg.length){toast('Brak klipu do podziału w miejscu głowicy');return;}pushUndo();tg.forEach(c=>splitClip(c,t));afterEdit();}
 function opDup(){const src=[...S.sel].map(C).filter(Boolean);if(!src.length)return;pushUndo();const ns=[];
   src.forEach(c=>{const n=Object.assign({},c,{id:id(),trans:null,par:null,kf:c.kf?JSON.parse(JSON.stringify(c.kf)):null});
@@ -550,15 +694,15 @@ function opMarker(){const t=+S.t.toFixed(3),i=S.markers.findIndex(m=>Math.abs(m-
 
 /* ---------- playback ---------- */
 let last=0,expTrack=null;
-function play(){if(S.playing)return;const T=total();if(!T)return;if(S.t>=T-.02)S.t=0;S.playing=true;last=performance.now();$('#bPlay').innerHTML=ico('pause');requestAnimationFrame(loop);}
-function pause(){S.playing=false;S.rate=1;$('#bPlay').innerHTML=ico('play');els.forEach(v=>v.pause());seek(S.t);}
+function play(){if(S.playing)return;const T=total();if(!T)return;if(S.t>=T-.02)S.t=0;S.home=null;S.playing=true;last=performance.now();$('#bPlay').innerHTML=ico('pause');requestAnimationFrame(loop);}
+function pause(){S.playing=false;S.rate=1;$('#bPlay').innerHTML=ico('play');els.forEach(v=>v.pause());seek(S.t);meterReset();}
 function loop(now){if(!S.playing)return;const dt=(now-last)/1000;last=now;S.t+=Math.min(dt,.25)*S.rate;const T=total();
   if(S.t>=T){S.t=T;draw();updPH();updTC();const ex=S.exporting;pause();if(ex)finishExport();return;}
-  syncVideos(S.t,true);draw();if(S.exporting){if(expTrack&&expTrack.requestFrame)expTrack.requestFrame();updProgress();}updPH();updTC();followPH();requestAnimationFrame(loop);}
-function seek(t){S.t=clamp(t,0,Math.max(total(),0));syncVideos(S.t,false);draw();updPH();updTC();}
+  syncVideos(S.t,true);draw();drawMeter();if(S.exporting){if(expTrack&&expTrack.requestFrame)expTrack.requestFrame();updProgress();}updPH();updTC();followPH();requestAnimationFrame(loop);}
+function seek(t){S.home=null;S.t=clamp(t,0,Math.max(total(),0));syncVideos(S.t,false);draw();updPH();updTC();}
 function followPH(){const sc=$('#tlscroll'),x=S.t*S.pps;if(x>sc.scrollLeft+sc.clientWidth-30||x<sc.scrollLeft)sc.scrollLeft=Math.max(0,x-60);}
 function updAnimRows(){animRows.forEach(r=>{if(document.activeElement!==r.inp)r.upd();});}
-function updTC(){$('#tcnow').textContent=tc(S.t);$('#tctot').textContent='/ '+tc(total());updAnimRows();}
+function updTC(){$('#tcnow').textContent=tc(S.t);$('#tctot').textContent='/ '+tc(total());const th=$('#tltc');if(th)th.textContent=tc(total());updAnimRows();}
 function updPH(){$('#phd').style.left=S.t*S.pps+'px';}
 
 /* ---------- timeline render ---------- */
@@ -579,13 +723,14 @@ function renderTL(){
     else if(m.kind==='gradient'||m.kind==='bars')d.style.backgroundImage=`url(${m.thumb})`;
     d.innerHTML=`<i class="h l"></i><span class="nm">${c.ao?ico('note'):''}${esc(clipName(c))}${m.missing?' (brak pliku)':''}</span>${L.h>50?`<span class="du">${c.len.toFixed(1)} s${c.speed!==1?' · '+c.speed.toFixed(2)+'×':''}</span>`:''}<i class="h r"></i>`;
     if(m.peaks){const wv=mk('canvas','wv');wv.width=Math.min(4096,Math.max(8,Math.ceil(c.len*S.pps)));wv.height=24;drawWave(wv,m,c);d.insertBefore(wv,d.firstChild.nextSibling);}
+    if(m.strip&&!c.ao&&m.type==='video')d.insertBefore(mkFilm(m,c,L.h-4),d.firstChild.nextSibling);
     if(c.kf&&S.sel.size===1&&S.sel.has(c.id)){const ts=new Set();for(const k in c.kf)c.kf[k].forEach(x=>ts.add(+x.t.toFixed(3)));ts.forEach(x=>d.appendChild(mk('i','kfd')).style.left=x*S.pps+'px');}
     tl.appendChild(d);}
   const pr=prim();
   for(let i=1;i<pr.length;i++){const c=pr[i];if(!c.trans)continue;const dd=trD(c,pr[i-1]),t=mk('div','trn'+(S.selTrans===c.id?' sel':''),(TRANS.find(x=>x[0]===c.trans.type)||[0,0,ico('t-dissolve')])[2]);
     t.dataset.tid=c.id;t.title=trName(c.trans.type)+' · '+dd.toFixed(1)+' s';t.style.left=(c.start-dd/2)*S.pps+'px';t.style.width=Math.max(16,dd*S.pps)+'px';
     t.style.top=LANES[0].y+8+'px';t.style.height=LANES[0].h-16+'px';tl.appendChild(t);}
-  renderRuler();updPH();
+  renderRuler();updPH();drawRange();const hn=$('#tlname');if(hn)hn.textContent=S.name;
 }
 function renderRuler(){
   const steps=[.1,.2,.5,1,2,5,10,15,30,60,120,300,600],step=steps.find(s=>s*S.pps>=80)||600,W_=parseFloat(tl.style.width),n=Math.ceil(W_/S.pps/step)+1;
@@ -614,6 +759,10 @@ function select(ids,add){if(!add)S.sel=new Set();S.selTrans=null;ids.forEach(i=>
 tl.addEventListener('pointerdown',e=>{
   if(e.button!==0)return;
   if(e.target.closest('#ruler')){scrub(e);return;}
+  skimEnd();
+  if(S.tool==='range'){startRange(e);return;}
+  if(S.tool==='hand'){startHand(e);return;}
+  if(S.tool==='zoom'){setZoom(S.pps*(e.altKey||e.shiftKey?1/1.6:1.6),e.clientX);return;}
   const tr=e.target.closest('.trn');
   if(tr){S.selTrans=tr.dataset.tid;S.sel.clear();renderTL();renderInspector();return;}
   const cl=e.target.closest('.clip');
@@ -623,7 +772,7 @@ tl.addEventListener('pointerdown',e=>{
   if(e.shiftKey||e.ctrlKey||e.metaKey){select([c.id],true);return;}
   S.selTrans=null;if(!S.sel.has(c.id)){S.sel=new Set([c.id]);}
   renderTL();renderInspector();
-  startDrag(e,c,e.target.classList.contains('h')?(e.target.classList.contains('l')?'l':'r'):'move');
+  startDrag(e,c,e.target.classList.contains('h')?(e.target.classList.contains('l')?'l':'r'):(S.tool==='trim'&&isAV(M(c.mediaId))?'slip':'move'));
 });
 function scrub(e){const mv=ev=>seek(Math.max(0,timeAtX(ev.clientX))),up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);};
   if(S.playing)pause();mv(e);addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);}
@@ -638,6 +787,8 @@ function startDrag(e,c,part){
       else{c.start=Math.max(0,snapT(o.start+dx,c));
         const end=c.start+c.len,se=snapT(end,c);if(se!==end)c.start=Math.max(0,se-c.len);
         c.lane=laneAtY(ev.clientY-tl.getBoundingClientRect().top,c.lane<0);syncPo(c);}
+    }else if(part==='slip'){
+      const mx=Math.max(0,m.duration-o.len*c.speed);c.in=clamp(o.in-dx*c.speed,0,mx);
     }else if(part==='r'){
       const max=isAV(m)?(m.duration-c.in)/c.speed:600;let nl=o.len+dx;
       if(c.lane!==0)nl=snapT(c.start+nl,c)-c.start;c.len=clamp(nl,.1,max);relayout();
@@ -649,8 +800,8 @@ function startDrag(e,c,part){
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(moved)afterEdit();};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
 }
-tl.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const s=$('#skim');s.style.display='block';s.style.left=timeAtX(e.clientX)*S.pps+'px';});
-tl.addEventListener('pointerleave',()=>$('#skim').style.display='none');
+tl.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const s=$('#skim'),t=Math.max(0,timeAtX(e.clientX));s.style.display='block';s.style.left=t*S.pps+'px';if(S.skim&&!e.buttons&&!S.playing&&!S.exporting)skimTo(t);});
+tl.addEventListener('pointerleave',()=>{$('#skim').style.display='none';skimEnd();});
 tl.addEventListener('dragover',e=>e.preventDefault());
 tl.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();$('#dropOv').style.display='none';
   if(e.dataTransfer.files&&e.dataTransfer.files.length){importFiles(e.dataTransfer.files);return;}
@@ -677,19 +828,26 @@ $('#zIn').onclick=()=>setZoom(S.pps*1.4);$('#zOut').onclick=()=>setZoom(S.pps/1.
 
 /* ---------- browser (library) ---------- */
 function renderBrowser(){
-  const g=$('#mediaGrid');g.innerHTML='';$('#mcount').textContent=media.length+' elem.';
-  media.forEach(m=>{const d=mk('div','card'+(S.selMedia===m.id?' sel':''));d.draggable=true;
+  const g=$('#mediaGrid');g.innerHTML='';g.classList.toggle('list',S.mview==='list');
+  const q=S.msearch.trim().toLowerCase();
+  const vis=media.filter(m=>(S.mfilter!=='fav'||m.rate==='fav')&&(S.mfilter!=='nrej'||m.rate!=='rej')&&(!q||m.name.toLowerCase().includes(q)));
+  $('#mcount').textContent=(vis.length===media.length?media.length:vis.length+'/'+media.length)+' elem.';
+  const TY={video:'wideo',image:'zdjęcie',audio:'dźwięk',gen:'generator'};
+  vis.forEach(m=>{const d=mk('div','card'+(S.selMedia===m.id?' sel':'')+(m.rate==='rej'?' rej':'')+(m.rate==='fav'?' fav':''));d.draggable=true;
     const dur=m.type==='image'?'foto':m.duration.toFixed(1)+' s';
-    d.innerHTML=`<div class="th" ${m.thumb?`style="background-image:url(${m.thumb})"`:''}>${m.type==='audio'?ico('note'):''}<b>${dur}</b></div><div class="nm" title="${esc(m.name)}">${esc(m.name)}${m.missing?' (brak pliku)':''}</div><i class="add" title="Dołącz na końcu osi">${ico('plus')}</i>`;
+    d.innerHTML=`<div class="th" ${m.thumb?`style="background-image:url(${m.thumb})"`:''}>${m.type==='audio'?ico('note'):''}<canvas class="sk" width="160" height="90"></canvas><i class="skl"></i><i class="rt"></i><b>${dur}</b></div><div class="tx"><div class="nm" title="${esc(m.name)}">${esc(m.name)}${m.missing?' (brak pliku)':''}</div><div class="meta">${TY[m.type]} · ${dur}</div></div><i class="add" title="Dołącz na końcu osi">${ico('plus')}</i>`;
     d.onclick=()=>{S.selMedia=m.id;renderBrowser();};d.ondblclick=()=>{S.selMedia=m.id;opAppend(m);renderBrowser();};
     d.querySelector('.add').onclick=ev=>{ev.stopPropagation();S.selMedia=m.id;opAppend(m);renderBrowser();toast('Dodano: '+m.name);};
     d.ondragstart=e=>{S.selMedia=m.id;e.dataTransfer.setData('text/plain',m.id);e.dataTransfer.effectAllowed='copy';};
+    const th=d.querySelector('.th');
+    if(m.type==='video'&&m.url&&!m.missing){th.onpointermove=e=>{if(e.pointerType!=='touch'&&!e.buttons)skimThumb(th,m,e);};th.onpointerleave=()=>skimLeave(th);}
     g.appendChild(d);});
+  if(!vis.length)g.appendChild(mk('div','hint','<span style="display:block;padding:6px 0">'+(media.length?L('Brak klipów spełniających filtr.','No clips match the filter.'):'')+'</span>')).style.gridColumn='1/-1';
 }
 function renderTrBrowser(){const g=$('#trGrid');g.innerHTML='';
   TRANS.forEach(([k,n,ic])=>{const d=mk('div','card tr',`<div class="th">${ic}</div><div class="nm">${n}</div>`);d.draggable=true;
     d.onclick=()=>opTransition(k);d.ondragstart=e=>{e.dataTransfer.setData('text/plain','tr:'+k);e.dataTransfer.effectAllowed='copy';};g.appendChild(d);});}
-function setTab(t){$('#tabM').classList.toggle('on',t==='m');$('#tabT').classList.toggle('on',t==='t');$('#mediaGrid').style.display=t==='m'?'':'none';$('#trGrid').style.display=t==='t'?'':'none';
+function setTab(t){$('#tabM').classList.toggle('on',t==='m');$('#tabT').classList.toggle('on',t==='t');$('#mediaGrid').style.display=t==='m'?'':'none';$('#trGrid').style.display=t==='t'?'':'none';$('#bbar').style.display=t==='m'?'':'none';
   $('#bhint').textContent=t==='m'?'Przeciągnij pliki tutaj lub użyj „Importuj media”. Stuknij + na kafelku, by dołączyć klip na końcu osi, albo przeciągnij go na oś.':'Zaznacz klip (lub ustaw głowicę przy cięciu) i stuknij przejście – zostanie nałożone na początek klipu. Możesz też przeciągnąć je na granicę klipów.';}
 $('#tabM').onclick=()=>setTab('m');$('#tabT').onclick=()=>setTab('t');
 const once=(el,ev)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),12000);
@@ -712,7 +870,7 @@ async function importFiles(list){
         if(!isFinite(v.duration))throw new Error('dur');
         const m={id:id(),name:f.name,type:au?'audio':'video',url,blob:f,duration:v.duration,w:v.videoWidth,h:v.videoHeight};
         if(!au){v.currentTime=Math.min(1,v.duration/3);await once(v,'seeked');m.thumb=thumbFrom(v,v.videoWidth,v.videoHeight);}
-        const sm=addMedia(m);n++;computePeaks(sm);}
+        const sm=addMedia(m);n++;computePeaks(sm);genStrip(sm);}
       else toast('Nieobsługiwany typ pliku: '+f.name);
     }catch(err){toast('Nie można wczytać pliku: '+f.name);}
   }
@@ -791,6 +949,7 @@ function renderInspector(){
   if(av){sec('Dźwięk');row('Głośność','volume',0,1.5,.01,pct);}
   sec('Czas');if(av)row('Prędkość','speed',.25,4,.05,v=>v.toFixed(2)+'×');
   row('Narastanie','fadeIn',0,Math.min(5,c.len/2),.1,v=>v.toFixed(1)+' s');row('Wygaszanie','fadeOut',0,Math.min(5,c.len/2),.1,v=>v.toFixed(1)+' s');
+  tabify(box,c,m,vis,av);
 }
 
 /* ---------- projects (IndexedDB, offline) ---------- */
@@ -805,7 +964,7 @@ async function saveNow(){
   if(!DBOK||!S.pid)return;clearTimeout(saveT);const fresh=[];
   try{const db=await getDB();
     const meta={id:S.pid,name:S.name,updated:Date.now(),clips:S.clips,markers:S.markers,tracks:S.tracks,pps:S.pps,
-      media:media.map(m=>({id:m.id,name:m.name,type:m.type,kind:m.kind,duration:m.duration,w:m.w,h:m.h,thumb:m.thumb,peaks:m.peaks,pk:m.pk}))};
+      media:media.map(m=>({id:m.id,name:m.name,type:m.type,kind:m.kind,duration:m.duration,w:m.w,h:m.h,thumb:m.thumb,peaks:m.peaks,rate:m.rate,pk:m.pk}))};
     await new Promise((res,rej)=>{const t=db.transaction(['projects','blobs'],'readwrite');t.objectStore('projects').put(meta);const bs=t.objectStore('blobs');
       media.forEach(m=>{if(m.blob&&!m.saved){bs.put(m.blob,S.pid+'/'+m.id);m.saved=true;fresh.push(m);}});
       t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);});
@@ -814,7 +973,7 @@ async function saveNow(){
   }catch(e){fresh.forEach(m=>m.saved=false);setStat('Błąd zapisu');if(e&&e.name==='QuotaExceededError')toast('Brak miejsca na urządzeniu – usuń stare projekty');}
 }
 function resetSession(){pause();dropEls();media.forEach(m=>{if(m.url)URL.revokeObjectURL(m.url);});media.length=0;S.clips=[];S.markers=[];S.tracks=defTracks();S.sel=new Set();S.selTrans=null;S.selMedia=null;S.t=0;HS.u=[];HS.r=[];}
-function renderAll(){$('#pname').value=S.name;renderGutter();renderBrowser();renderTL();renderInspector();updBtns();seek(S.t);}
+function renderAll(){$('#pname').value=S.name;media.forEach(genStrip);renderGutter();renderBrowser();renderTL();renderInspector();updBtns();seek(S.t);}
 async function openProject(pid){
   const db=await getDB();const p=await rq(db.transaction('projects').objectStore('projects').get(pid));if(!p)return false;
   resetSession();
@@ -835,7 +994,7 @@ function demoProject(){
 }
 async function newProject(){await saveNow();resetSession();baseMedia();S.pid='p'+Date.now().toString(36)+Math.floor(Math.random()*99);S.name='Nowy projekt';S.selMedia=media[0].id;renderAll();scheduleSave();}
 function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('on');}
-function closeModal(){$('#modal').classList.remove('on');}
+function closeModal(){$('#modal').classList.remove('on');$('#mbox').classList.remove('wide');}
 async function showProjects(){
   if(!DBOK){modal(`<h3>Projekty</h3><div class="sub">Zapis lokalny jest niedostępny w tym widoku przeglądarki (np. tryb prywatny albo osadzona ramka). Możesz zapisywać projekt do pliku albo otworzyć aplikację w osobnej karcie lub zainstalować ją jako PWA.</div>${fileBox()}<div style="text-align:right;margin-top:12px"><button id="xClose">Zamknij</button></div>`);$('#xClose').onclick=closeModal;bindFileBox();return;}
   await saveNow();const db=await getDB();const list=await rq(db.transaction('projects').objectStore('projects').getAll());list.sort((a,b)=>b.updated-a.updated);
@@ -874,7 +1033,7 @@ function bindFileBox(){$('#fSave').onclick=()=>exportProjectFile($('#fMedia').ch
 async function exportProjectFile(withMedia){
   try{await saveNow();}catch(e){}
   const meta={fmt:'cutline',v:1,name:S.name,clips:S.clips,markers:S.markers,tracks:S.tracks,pps:S.pps,media:[]},parts=[];let off=0;
-  for(const m of media){const mm={id:m.id,name:m.name,type:m.type,kind:m.kind,duration:m.duration,w:m.w,h:m.h,thumb:m.thumb,peaks:m.peaks,pk:m.pk};
+  for(const m of media){const mm={id:m.id,name:m.name,type:m.type,kind:m.kind,duration:m.duration,w:m.w,h:m.h,thumb:m.thumb,peaks:m.peaks,rate:m.rate,pk:m.pk};
     if(m.blob&&withMedia){mm.mime=m.blob.type||'';mm.off=off;mm.size=m.blob.size;off+=m.blob.size;parts.push(m.blob);}meta.media.push(mm);}
   const hdr=new TextEncoder().encode(JSON.stringify(meta)),head=new Uint8Array(12+hdr.length),dv=new DataView(head.buffer);
   head.set(new TextEncoder().encode('CUTLINE1'),0);dv.setUint32(8,hdr.length,true);head.set(hdr,12);
@@ -1033,9 +1192,8 @@ function showResult(blob){
 $('#modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal'&&!S.exporting)closeModal();});
 
 /* ---------- toolbar & keyboard ---------- */
-function setTool(t){S.tool=t;$('#tSel').classList.toggle('on',t==='select');$('#tBlade').classList.toggle('on',t==='blade');tl.classList.toggle('blade',t==='blade');}
+
 function edits(){return [...new Set([0,...S.markers,...S.clips.flatMap(c=>[c.start,c.start+c.len])])].sort((a,b)=>a-b);}
-$('#tSel').onclick=()=>setTool('select');$('#tBlade').onclick=()=>setTool('blade');
 $('#oApp').onclick=()=>opAppend();$('#oIns').onclick=()=>opInsert(null,S.t,true);$('#oCon').onclick=()=>opConnect();
 $('#oSplit').onclick=()=>opSplit();$('#oDel').onclick=opDelete;$('#oTrans').onclick=()=>opTransition();$('#oDup').onclick=opDup;$('#oDet').onclick=opDetach;$('#oMark').onclick=opMarker;
 $('#oSnap').onclick=()=>{S.snap=!S.snap;$('#oSnap').classList.toggle('on',S.snap);};
@@ -1071,15 +1229,180 @@ addEventListener('keydown',e=>{
     case 'ArrowDown':e.preventDefault();{const n=edits().find(x=>x>S.t+.01);seek(n==null?total():n);}break;
     case 'Home':seek(0);break;case 'End':seek(total());break;
     case 'Delete':case 'Backspace':e.preventDefault();opDelete();break;
-    case 'a':case 'A':setTool('select');break;case 'b':case 'B':setTool(S.tool==='blade'?'select':'blade');break;
+    case 'a':case 'A':setTool('select');break;
+    case 'b':case 'B':if(e.shiftKey)opSplit(S.t,true);else setTool(S.tool==='blade'?'select':'blade',true);break;
+    case 't':case 'T':setTool(S.tool==='trim'?'select':'trim',true);break;
+    case 'r':case 'R':setTool(S.tool==='range'?'select':'range',true);break;
+    case 'z':case 'Z':if(e.shiftKey)fitZoom();else setTool(S.tool==='zoom'?'select':'zoom',true);break;
+    case 'h':case 'H':setTool(S.tool==='hand'?'select':'hand',true);break;
+    case 's':case 'S':$('#oSkim').click();break;
+    case 'd':case 'D':opOverwrite(null,S.t);break;
+    case 'f':case 'F':rateSel('fav');break;case 'x':case 'X':rateSel('rej');break;case 'u':case 'U':rateSel(null);break;
+    case '?':showKeys();break;
     case 'e':case 'E':opAppend();break;case 'w':case 'W':opInsert(null,S.t,true);break;case 'q':case 'Q':opConnect();break;
     case 'm':case 'M':opMarker();break;
     case 'n':case 'N':$('#oSnap').click();break;
     case '=':case '+':setZoom(S.pps*1.3);break;case '-':setZoom(S.pps/1.3);break;
-    case 'Escape':setTool('select');closeModal();break;
+    case 'Escape':setTool('select');S.range=null;drawRange();closeMenus();closeModal();break;
   }
 });
 addEventListener('resize',()=>renderTL());
+
+
+/* ---------- warstwa w stylu profesjonalnego NLE: narzędzia, skimming, klatki, mierniki ---------- */
+const TOOLS=[['select','select','Wybierz','Select','A',''],['trim','trim','Przycinanie','Trim','T','Przycinanie: przeciągnij krawędź klipu; środek klipu przesuwa materiał wewnątrz klipu (slip).|Trim: drag a clip edge; dragging the middle slips the footage inside the clip.'],
+  ['blade','blade','Ostrze','Blade','B','Ostrze: kliknij klip, aby go przeciąć.|Blade: click a clip to cut it.'],
+  ['range','range','Zakres','Range','R','Zakres: przeciągnij po osi czasu; Delete usuwa zaznaczony fragment.|Range: drag across the timeline; Delete removes the selected section.'],
+  ['zoom','zoom','Lupa','Zoom','Z','Lupa: kliknij, aby przybliżyć; z Alt – oddalić.|Zoom: click to zoom in; hold Alt to zoom out.'],
+  ['hand','hand','Rączka','Hand','H','Rączka: przeciągnij, aby przewijać oś czasu.|Hand: drag to scroll the timeline.']];
+function setTool(t,say){S.tool=t;const T=TOOLS.find(x=>x[0]===t)||TOOLS[0];
+  tl.className=tl.className.replace(/\btool-\w+\b/g,'').replace(/\bblade\b/g,'').trim();tl.classList.add('tool-'+t);if(t==='blade')tl.classList.add('blade');
+  $('#tTool').querySelector('use').setAttribute('href','#i-'+T[1]);$('#tTool').title=L('Narzędzie: ','Tool: ')+L(T[2],T[3])+' ('+T[4]+')';
+  buildToolMenu();if(say&&T[5])toast(L(...T[5].split('|')));}
+function buildToolMenu(){const m=$('#toolMenu');m.innerHTML='';
+  TOOLS.forEach(T=>{const b=mk('button',T[0]===S.tool?'cur':'',ico('check').replace('class="i"','class="i ck"')+ico(T[1])+'<span>'+L(T[2],T[3])+'</span><kbd>'+T[4]+'</kbd>');
+    b.onclick=()=>{setTool(T[0],true);closeMenus();};m.appendChild(b);});}
+function closeMenus(){$('#toolMenu').classList.remove('on');$('#appMenu').classList.remove('on');}
+$('#tTool').onclick=e=>{e.stopPropagation();const o=$('#toolMenu').classList.contains('on');closeMenus();if(!o){buildToolMenu();$('#toolMenu').classList.add('on');}};
+function buildAppMenu(){const m=$('#appMenu');m.innerHTML='';
+  [['wave','Fala dźwiękowa','Waveforms'],['film','Klatki podglądu','Filmstrip frames'],['names','Nazwy i czas klipów','Clip names and duration']].forEach(([k,pl,en])=>{
+    const l=mk('label',null,'<input type="checkbox"><span>'+L(pl,en)+'</span>');const i=l.querySelector('input');i.checked=!!S.ap[k];
+    i.onchange=()=>{S.ap[k]=i.checked?1:0;try{localStorage.setItem('cutline.ap',JSON.stringify(S.ap));}catch(e){}applyAp();};m.appendChild(l);});}
+function applyAp(){tl.classList.toggle('nowave',!S.ap.wave);tl.classList.toggle('nofilm',!S.ap.film);tl.classList.toggle('nonames',!S.ap.names);}
+$('#oApr').onclick=e=>{e.stopPropagation();const o=$('#appMenu').classList.contains('on');closeMenus();if(!o){buildAppMenu();$('#appMenu').classList.add('on');}};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop')&&!e.target.closest('#tTool,#oApr'))closeMenus();});
+applyAp();
+
+/* przycinanie, zakres, rączka */
+function drawRange(){const r=S.range,e=$('#rng');if(!e)return;if(!r){e.style.display='none';return;}
+  e.style.display='block';e.style.left=r.a*S.pps+'px';e.style.width=Math.max(1,(r.b-r.a)*S.pps)+'px';e.querySelector('i').textContent=(r.b-r.a).toFixed(2)+' s';}
+function startRange(e){if(S.playing)pause();const t0=Math.max(0,timeAtX(e.clientX));S.sel.clear();S.selTrans=null;S.range=null;let moved=false;renderInspector();renderTL();
+  const mv=ev=>{const t1=Math.max(0,timeAtX(ev.clientX)),a=snapT(Math.min(t0,t1)),b=snapT(Math.max(t0,t1));if(b-a>.03){S.range={a,b};moved=true;drawRange();}};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(!moved){S.range=null;drawRange();}};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);}
+function opRangeDelete(){const r=S.range;if(!r)return false;pushUndo();
+  for(const x of [r.b,r.a]){S.clips.filter(c=>x>c.start+.02&&x<c.start+c.len-.02).forEach(c=>splitClip(c,x));relayout();}
+  const del=S.clips.filter(c=>c.start>=r.a-.02&&c.start+c.len<=r.b+.02);
+  if(!del.length){HS.u.pop();updBtns();return false;}
+  const ids=new Set(del.map(c=>c.id));S.clips=S.clips.filter(c=>!ids.has(c.id));S.range=null;S.sel.clear();afterEdit();toast(L('Usunięto fragment','Section removed'));return true;}
+function startHand(e){const x0=e.clientX,l0=sc.scrollLeft;tl.style.cursor='grabbing';
+  const mv=ev=>{sc.scrollLeft=l0-(ev.clientX-x0);},up=()=>{tl.style.cursor='';removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);}
+function fitZoom(){const T=total();if(T>0)setZoom((sc.clientWidth-60)/T);sc.scrollLeft=0;}
+
+/* nadpisywanie (Overwrite) na głównej ścieżce */
+function opOverwrite(m,t){m=m||pick();if(!m)return;if(m.type==='audio')return opAudio(m,t==null?S.t:t);
+  if(!prim().length)return opAppend(m);t=Math.min(t==null?S.t:t,total());pushUndo();
+  const nc=newClip(m,{order:0}),e=t+nc.len;
+  for(const x of [e,t]){const hit=prim().find(c=>x>c.start+.01&&x<c.start+c.len-.01);if(hit){splitClip(hit,x);relayout();}}
+  const gone=prim().filter(c=>c.start>=t-.01&&c.start+c.len<=e+.01),ids=new Set(gone.map(c=>c.id));
+  S.clips=S.clips.filter(c=>!ids.has(c.id));relayout();
+  const nx=prim().find(c=>c.start>=t-.01);nc.order=nx?nx.order-.25:1e9;S.clips.push(nc);selOnly(nc);afterEdit();toast(L('Nadpisano: ','Overwritten: ')+m.name);}
+$('#oOvr').onclick=()=>opOverwrite(null,S.t);
+
+/* skimming na osi czasu */
+function skimTo(t){if(S.playing||S.exporting)return;t=clamp(t,0,Math.max(total(),0));if(S.home==null)S.home=S.t;if(Math.abs(t-S.t)<1e-4)return;
+  S.t=t;syncVideos(t,false);draw();$('#tcnow').textContent=tc(t);}
+function skimEnd(){if(S.home==null)return;const h=S.home;S.home=null;seek(h);}
+$('#oSkim').onclick=()=>{S.skim=!S.skim;$('#oSkim').classList.toggle('on',S.skim);if(!S.skim)skimEnd();};
+
+/* skimming miniatur w bibliotece */
+const skv=new Map();
+function skimThumb(th,m,e){let o=skv.get(m.id);
+  if(!o){if(skv.size>5){const k=skv.keys().next().value,x=skv.get(k);try{x.v.removeAttribute('src');x.v.load();}catch(_){}skv.delete(k);}
+    const v=mk('video');v.muted=true;v.preload='auto';v.playsInline=true;v.src=m.url;o={v,busy:0,want:null};skv.set(m.id,o);}
+  const r=th.getBoundingClientRect(),f=clamp((e.clientX-r.left)/Math.max(1,r.width),0,1),cv=th.querySelector('canvas.sk'),ln=th.querySelector('.skl');
+  ln.style.display='block';ln.style.left=(f*100)+'%';o.want=f*Math.max(.05,m.duration-.05);o.cv=cv;o.m=m;if(!o.busy)skimPump(o);}
+function skimPump(o){if(o.want==null)return;const t=o.want;o.want=null;o.busy=1;const v=o.v;
+  const paint=()=>{try{const w=v.videoWidth||16,h=v.videoHeight||9,c=o.cv,x=c.getContext('2d'),s=Math.max(160/w,90/h);x.fillStyle='#000';x.fillRect(0,0,160,90);x.drawImage(v,(160-w*s)/2,(90-h*s)/2,w*s,h*s);c.style.display='block';}catch(_){}};
+  const done=()=>{v.removeEventListener('seeked',done);clearTimeout(o.to);paint();o.busy=0;if(o.want!=null)skimPump(o);};
+  if(v.readyState>=2&&Math.abs(v.currentTime-t)<.03){paint();o.busy=0;if(o.want!=null)skimPump(o);return;}
+  v.addEventListener('seeked',done);o.to=setTimeout(()=>{v.removeEventListener('seeked',done);o.busy=0;if(o.want!=null)skimPump(o);},900);v.currentTime=t;}
+function skimLeave(th){const c=th.querySelector('canvas.sk'),l=th.querySelector('.skl');if(c)c.style.display='none';if(l)l.style.display='none';}
+
+/* klatki podglądu w klipach (filmstrip) */
+let stripQ=Promise.resolve();
+function genStrip(m){stripQ=stripQ.then(()=>genStrip1(m)).catch(()=>{});}
+async function genStrip1(m){if(!m||m._gs||m.strip||m.type!=='video'||!m.url||m.missing||!(m.duration>0))return;m._gs=1;
+  try{const n=clamp(Math.ceil(m.duration/2.5),6,36),tw=96,th=54,cv=mk('canvas');cv.width=n*tw;cv.height=th;const x=cv.getContext('2d');
+    const v=mk('video');v.muted=true;v.preload='auto';v.playsInline=true;v.src=m.url;await once(v,'loadedmetadata');
+    for(let i=0;i<n;i++){v.currentTime=Math.min(m.duration-.05,(i+.5)/n*m.duration);await once(v,'seeked');
+      const w=v.videoWidth||16,h=v.videoHeight||9,s=Math.max(tw/w,th/h);x.save();x.beginPath();x.rect(i*tw,0,tw,th);x.clip();x.drawImage(v,i*tw+(tw-w*s)/2,(th-h*s)/2,w*s,h*s);x.restore();}
+    v.removeAttribute('src');v.load();m.strip=cv;m.sn=n;renderTL();}catch(e){m._gs=0;}}
+function mkFilm(m,c,bh){const body=Math.max(8,bh-16),pxw=Math.max(8,c.len*S.pps),cw=Math.min(4096,Math.ceil(pxw)),k=cw/pxw,cv=mk('canvas','fs');
+  cv.width=cw;cv.height=body;const x=cv.getContext('2d'),tw=Math.max(24,body*16/9)*k,u=Math.max(8,body*16/9);
+  for(let px=0;px<cw;px+=tw){const tt=c.in+((px+tw/2)/cw)*c.len*c.speed,i=clamp(Math.floor(tt/m.duration*m.sn),0,m.sn-1);x.drawImage(m.strip,i*96,0,96,54,px,0,tw+1,body);}
+  x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,0,cw,body);return cv;}
+
+/* oceny w bibliotece */
+function rateSel(v){const m=S.sel.size===1?M(C([...S.sel][0]).mediaId):M(S.selMedia);if(!m){toast(L('Zaznacz klip w bibliotece','Select a clip in the library'));return;}
+  m.rate=(m.rate===v?null:v)||undefined;if(m.rate===undefined)delete m.rate;renderBrowser();scheduleSave();
+  toast(m.rate==='fav'?L('Oznaczono jako ulubione','Marked as favorite'):m.rate==='rej'?L('Oznaczono jako odrzucone','Marked as rejected'):L('Usunięto ocenę','Rating cleared'));}
+$('#bFilter').onchange=e=>{S.mfilter=e.target.value;renderBrowser();};
+$('#bSearch').oninput=e=>{S.msearch=e.target.value;renderBrowser();};
+$('#bView').onclick=()=>{S.mview=S.mview==='list'?'grid':'list';$('#bView').querySelector('use').setAttribute('href',S.mview==='list'?'#i-library':'#i-list');renderBrowser();};
+
+/* podgląd: powiększenie, strefy bezpieczne, mierniki */
+function layoutSafe(){const st=$('#stage'),cv=$('#cv'),sr=st.getBoundingClientRect(),cr=cv.getBoundingClientRect(),sf=$('#safe');if(!cr.width)return;
+  let w=cr.width,h=cr.height;const ar=W/H;if(w/h>ar)w=h*ar;else h=w/ar;
+  sf.style.left=(cr.left-sr.left+st.scrollLeft+(cr.width-w)/2)+'px';sf.style.top=(cr.top-sr.top+st.scrollTop+(cr.height-h)/2)+'px';sf.style.width=w+'px';sf.style.height=h+'px';}
+$('#bSafe').onclick=()=>{const on=$('#safe').style.display!=='block';$('#safe').style.display=on?'block':'none';$('#bSafe').classList.toggle('on',on);layoutSafe();};
+$('#vZoom').onchange=e=>{const v=e.target.value,st=$('#stage'),cv=$('#cv');
+  if(v==='fit'){st.classList.remove('z');cv.style.width=cv.style.height='';}else{st.classList.add('z');cv.style.width=W*v+'px';cv.style.height=H*v+'px';}layoutSafe();};
+if(window.ResizeObserver)new ResizeObserver(()=>{layoutSafe();}).observe($('#stage'));
+$('#bSideB').onclick=()=>{document.body.classList.toggle('nob');$('#bSideB').classList.toggle('on',!document.body.classList.contains('nob'));};
+$('#bSideI').onclick=()=>{document.body.classList.toggle('noi');$('#bSideI').classList.toggle('on',!document.body.classList.contains('noi'));};
+$('#zFit').onclick=fitZoom;
+$('#pname').addEventListener('input',()=>{$('#tlname').textContent=$('#pname').value;});
+
+let meterIn=null,mAL=null,mAR=null,mbuf=null;const mv2=[0,0];
+function setupMeter(){if(meterIn||!actx)return;
+  try{meterIn=actx.createGain();const sp=actx.createChannelSplitter(2);mAL=actx.createAnalyser();mAR=actx.createAnalyser();mAL.fftSize=mAR.fftSize=1024;
+    meterIn.connect(sp);sp.connect(mAL,0);sp.connect(mAR,1);const z=actx.createGain();z.gain.value=0;mAL.connect(z);mAR.connect(z);z.connect(actx.destination);mbuf=new Float32Array(1024);}catch(e){meterIn=null;}}
+function peakOf(a){a.getFloatTimeDomainData(mbuf);let p=0;for(let i=0;i<mbuf.length;i++){const v=Math.abs(mbuf[i]);if(v>p)p=v;}return p;}
+function drawMeter(reset){const c=$('#mtr');if(!c)return;const h=c.clientHeight,w=c.clientWidth;if(!h||!w)return;if(c.height!==h||c.width!==w){c.height=h;c.width=w;}
+  const pk=(reset||!meterIn)?[0,0]:[peakOf(mAL),peakOf(mAR)];
+  for(let i=0;i<2;i++){const db=pk[i]>1e-4?20*Math.log10(pk[i]):-80,lv=clamp((db+60)/60,0,1);mv2[i]=reset?0:Math.max(lv,mv2[i]-.03);}
+  const x=c.getContext('2d');x.clearRect(0,0,w,h);const bw=Math.floor((w-6)/2);
+  for(let i=0;i<2;i++){const bx=2+i*(bw+2),bh=mv2[i]*h,g=x.createLinearGradient(0,h,0,0);
+    g.addColorStop(0,'#2fbf5b');g.addColorStop(.72,'#2fbf5b');g.addColorStop(.86,'#e6c229');g.addColorStop(1,'#e5484d');
+    x.fillStyle='#19191b';x.fillRect(bx,0,bw,h);x.fillStyle=g;x.fillRect(bx,h-bh,bw,bh);}
+  x.fillStyle='rgba(0,0,0,.6)';for(let k=1;k<6;k++)x.fillRect(0,Math.round(h*k/6),w,1);}
+function meterReset(){drawMeter(true);}
+
+/* inspektor: zakładki Wideo / Dźwięk / Info */
+function fmtSize(b){return b>1e6?(b/1e6).toFixed(1)+' MB':Math.max(1,Math.round(b/1e3))+' kB';}
+function tabify(box,c,m,vis,av){
+  const kids=[...box.children];if(kids.length<2)return;kids[0].dataset.pane='*';let pane=vis?'v':'a';
+  kids.slice(1).forEach(el=>{if(el.tagName==='H4'){const t=el.textContent;if(t==='Dźwięk')pane='a';else if(t==='Czas')pane='i';}el.dataset.pane=pane;});
+  const info=mk('dl','info');const row=(k,v)=>{info.appendChild(mk('dt',null,k));info.appendChild(mk('dd',null,esc(v)));};
+  row(L('Nazwa','Name'),m.type==='gen'?clipName(c):m.name);
+  row(L('Typ','Type'),{video:L('wideo','video'),image:L('zdjęcie','image'),audio:L('dźwięk','audio'),gen:L('generator','generator')}[m.type]);
+  if(m.w&&m.h)row(L('Rozdzielczość','Resolution'),m.w+'×'+m.h);
+  if(av||m.type==='image')row(L('Długość materiału','Source length'),m.duration.toFixed(2)+' s');
+  row(L('Początek na osi','Timeline start'),tc(c.start));row(L('Czas klipu','Clip length'),tc(c.len));
+  if(m.blob)row(L('Rozmiar pliku','File size'),fmtSize(m.blob.size));
+  if(m.rate)row(L('Ocena','Rating'),m.rate==='fav'?L('Ulubiony','Favorite'):L('Odrzucony','Rejected'));
+  info.dataset.pane='i';box.appendChild(info);
+  const tabs=[];if(vis)tabs.push(['v','video',L('Wideo','Video')]);if(av||c.ao)tabs.push(['a','note',L('Dźwięk','Audio')]);tabs.push(['i','info','Info']);
+  if(!tabs.some(t=>t[0]===S.itab))S.itab=tabs[0][0];
+  const bar=mk('div','itabs');
+  const show=()=>{box.querySelectorAll('[data-pane]').forEach(el=>{const p=el.dataset.pane;el.style.display=(p==='*'||p===S.itab)?'':'none';});bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===S.itab));};
+  tabs.forEach(([k,ic,lb])=>{const b=mk('button',null,ico(ic)+'<span>'+lb+'</span>');b.dataset.p=k;b.onclick=()=>{S.itab=k;show();};bar.appendChild(b);});
+  box.insertBefore(bar,kids[0].nextSibling);show();}
+
+/* skróty klawiszowe */
+const KEYS=[[['Odtwarzanie','Playback'],[['Spacja','Odtwarzaj / pauza','Play / pause'],['J K L','Wstecz / stop / do przodu (L wielokrotnie = szybciej)','Back / stop / forward (repeat L = faster)'],['← →','Klatka wstecz / do przodu (Shift = 1 s)','Step a frame back / forward (Shift = 1 s)'],['↑ ↓','Poprzednie / następne cięcie','Previous / next edit'],['Home End','Początek / koniec','Start / end']]],
+ [['Edycja','Editing'],[['Q','Połącz nad głowicą','Connect above the playhead'],['W','Wstaw','Insert'],['E','Dołącz na końcu','Append at the end'],['D','Nadpisz','Overwrite'],['Ctrl+B','Podziel w miejscu głowicy','Blade at the playhead'],['Shift+B','Podziel wszystkie ścieżki','Blade all lanes'],['Ctrl+T','Dodaj przejście','Add a transition'],['Ctrl+D','Duplikuj','Duplicate'],['Delete','Usuń zaznaczone lub zakres','Delete selection or range'],['Ctrl+Z','Cofnij (Shift = ponów)','Undo (Shift = redo)'],['Ctrl+S','Zapisz projekt','Save project']]],
+ [['Narzędzia','Tools'],[['A','Wybierz','Select'],['T','Przycinanie (przeciągnij środek = slip)','Trim (drag the middle = slip)'],['B','Ostrze','Blade'],['R','Zakres','Range'],['Z','Lupa','Zoom'],['H','Rączka','Hand'],['S','Skimming','Skimming'],['N','Przyciąganie','Snapping']]],
+ [['Biblioteka i oś','Library and timeline'],[['F','Ulubione','Favorite'],['X','Odrzuć','Reject'],['U','Usuń ocenę','Clear rating'],['M','Marker','Marker'],['+  −','Przybliż / oddal','Zoom in / out'],['Shift+Z','Dopasuj oś do okna','Zoom to fit']]]];
+function showKeys(){let h='<h3>'+L('Skróty klawiszowe','Keyboard shortcuts')+'</h3><div class="kgrid">';
+  KEYS.forEach(([t,rows])=>{h+='<table class="kt"><tr><th colspan="2">'+L(t[0],t[1])+'</th></tr>';rows.forEach(r=>{h+='<tr><td><kbd>'+esc(r[0]==='Spacja'?L('Spacja','Space'):r[0])+'</kbd></td><td>'+L(r[1],r[2])+'</td></tr>';});h+='</table>';});
+  h+='</div><div style="display:flex;justify-content:flex-end"><button class="pri" id="kClose">'+L('Zamknij','Close')+'</button></div>';
+  modal(h);$('#mbox').classList.add('wide');$('#kClose').onclick=closeModal;}
+$('#bKeys').onclick=showKeys;
+setTool('select');
+requestAnimationFrame(()=>{layoutSafe();drawMeter(true);});
 
 /* ---------- przełącznik języka ---------- */
 document.querySelectorAll('#langSw button').forEach(b=>{

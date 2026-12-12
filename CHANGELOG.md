@@ -2,6 +2,24 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.7.0] — 2026-12-12
+
+### Added / Dodano
+- EN: Tool menu with trim (edge trim and slip), blade, range (delete a section), zoom and hand tools; **overwrite** edit (`D`); blade-all (`Shift+B`); zoom to fit (`Shift+Z`).
+- PL: Menu narzędzi: przycinanie (krawędzie i slip), ostrze, zakres (usuwanie fragmentu), lupa i rączka; edycja **nadpisz** (`D`); ostrze na wszystkich ścieżkach (`Shift+B`); dopasowanie zoomu (`Shift+Z`).
+- EN: Real skimming on the timeline and over library thumbnails; filmstrip frames inside clips; clip-appearance menu.
+- PL: Prawdziwy skimming na osi i na miniaturach biblioteki; klatki podglądu wewnątrz klipów; menu wyglądu klipów.
+- EN: Library search, list view, favorite/reject ratings and filter (ratings are saved with the project).
+- PL: Wyszukiwarka w bibliotece, widok listy, oceny ulubione/odrzucone i filtr (oceny zapisują się w projekcie).
+- EN: Viewer zoom, safe zones, stereo audio meters; inspector tabs (Video / Audio / Info); panel toggles; keyboard-shortcut sheet (`?`).
+- PL: Powiększenie podglądu, strefy bezpieczne, stereofoniczne mierniki dźwięku; zakładki inspektora (Wideo / Dźwięk / Info); przełączniki paneli; ściągawka skrótów (`?`).
+
+### Changed / Zmieniono
+- EN: Interface restyled toward a professional NLE look: neutral grey chrome, icon toolbars, white playhead, colour-coded clips (video blue, titles/generators purple, audio green).
+- PL: Interfejs przebudowany w kierunku profesjonalnego NLE: neutralna szarość, paski ikon, biała głowica, kolory klipów (wideo niebieskie, tytuły/generatory fioletowe, audio zielone).
+- EN: New app icon.
+- PL: Nowa ikona aplikacji.
+
 ## [0.6.0] — 2026-12-11
 
 ### Added / Dodano

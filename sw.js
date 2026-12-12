@@ -1,5 +1,5 @@
 // Cutline service worker: pełny tryb offline (stale-while-revalidate dla plików aplikacji)
-const CACHE = 'cutline-v6';
+const CACHE = 'cutline-v7';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './mp4-muxer.js'];
 
 self.addEventListener('install', e => {

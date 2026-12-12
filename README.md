@@ -15,10 +15,18 @@ A non-linear video editor that runs entirely in the browser. No upload, no accou
 **Editing**
 - Magnetic primary storyline plus three connected video lanes above it
 - Three separate audio lanes (A1–A3) with mute, solo and per-track volume
-- Tools: select, blade; append, insert, connect-above, split, duplicate, delete
+- Tools (tool menu, `A` `T` `B` `R` `Z` `H`): select, trim (edge drag + slip), blade, range, zoom, hand
+- Edits: connect, insert, append, **overwrite**, blade (all lanes with `Shift+B`), duplicate, delete, delete a range
 - Detach audio from a video clip onto its own audio lane
-- Snapping, markers, zoom, skimming, undo/redo
+- Snapping, markers, zoom to fit, undo/redo
+- **Skimming**: hover the timeline to preview under the cursor without moving the playhead; hover library thumbnails to scrub clips
+- Filmstrip frames inside clips, waveforms, clip-appearance options
 - Transitions on the cut: dissolve, dip to black, wipes, slides, zoom
+
+**Library and viewer**
+- Library with filmstrip/list view, search, **favorite / reject** ratings (`F` `X` `U`) and filter
+- Viewer zoom (Fit / 50% / 100%), safe zones, stereo audio meters
+- Inspector with Video / Audio / Info tabs; panels can be hidden from the toolbar
 
 **Clip properties**
 - Opacity, scale, position, rotation, speed, volume, fade in/out
@@ -55,8 +63,13 @@ A non-linear video editor that runs entirely in the browser. No upload, no accou
 | `←` `→` | One frame (with `Shift`: one second) |
 | `↑` `↓` | Previous / next edit point |
 | `Home` / `End` | Start / end |
-| `A` / `B` | Select tool / blade tool |
-| `E` / `W` / `Q` | Append / insert / connect above |
+| `A` `T` `B` `R` `Z` `H` | Select / trim / blade / range / zoom / hand tool |
+| `E` / `W` / `Q` / `D` | Append / insert / connect above / overwrite |
+| `Shift+B` | Blade all lanes |
+| `S` | Toggle skimming |
+| `F` / `X` / `U` | Favorite / reject / clear rating |
+| `Shift+Z` | Zoom timeline to fit |
+| `?` | Show all shortcuts |
 | `Ctrl+B` | Split at playhead |
 | `Ctrl+T` | Add transition |
 | `Ctrl+D` | Duplicate |

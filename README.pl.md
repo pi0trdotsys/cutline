@@ -15,10 +15,18 @@ Nieliniowy edytor wideo działający w całości w przeglądarce. Bez wysyłania
 **Montaż**
 - Magnetyczna ścieżka główna oraz trzy ścieżki wideo „połączone” nad nią
 - Trzy osobne ścieżki audio (A1–A3) z wyciszaniem, solo i głośnością ścieżki
-- Narzędzia: wybór, ostrze; dołącz, wstaw, połącz nad, podziel, duplikuj, usuń
+- Narzędzia (menu narzędzi, `A` `T` `B` `R` `Z` `H`): wybór, przycinanie (krawędź + slip), ostrze, zakres, lupa, rączka
+- Edycje: połącz, wstaw, dołącz, **nadpisz**, podziel (wszystkie ścieżki: `Shift+B`), duplikuj, usuń, usuń zakres
 - Rozdzielanie dźwięku z klipu wideo na osobną ścieżkę audio
-- Przyciąganie, markery, zoom, skimming, cofnij/ponów
+- Przyciąganie, markery, zoom do dopasowania, cofnij/ponów
+- **Skimming**: najedź na oś, by zobaczyć podgląd pod kursorem bez ruszania głowicy; najedź na miniatury w bibliotece, by przewijać klipy
+- Klatki podglądu wewnątrz klipów, fale dźwiękowe, opcje wyglądu klipów
 - Przejścia na cięciu: przenikanie, zanik przez czerń, wycieranie, przesunięcie, powiększenie
+
+**Biblioteka i podgląd**
+- Biblioteka z widokiem miniatur/listy, wyszukiwarką, ocenami **ulubione / odrzucone** (`F` `X` `U`) i filtrem
+- Powiększenie podglądu (Dopasuj / 50% / 100%), strefy bezpieczne, stereofoniczne mierniki poziomu dźwięku
+- Inspektor z zakładkami Wideo / Dźwięk / Info; panele można ukrywać z paska narzędzi
 
 **Właściwości klipu**
 - Krycie, skala, pozycja, obrót, prędkość, głośność, wejście/wyjście (fade)
@@ -55,8 +63,13 @@ Nieliniowy edytor wideo działający w całości w przeglądarce. Bez wysyłania
 | `←` `→` | Jedna klatka (z `Shift`: jedna sekunda) |
 | `↑` `↓` | Poprzedni / następny punkt cięcia |
 | `Home` / `End` | Początek / koniec |
-| `A` / `B` | Narzędzie wyboru / ostrze |
-| `E` / `W` / `Q` | Dołącz / wstaw / połącz nad |
+| `A` `T` `B` `R` `Z` `H` | Narzędzie: wybór / przycinanie / ostrze / zakres / lupa / rączka |
+| `E` / `W` / `Q` / `D` | Dołącz / wstaw / połącz nad / nadpisz |
+| `Shift+B` | Podziel wszystkie ścieżki |
+| `S` | Skimming wł./wył. |
+| `F` / `X` / `U` | Ulubione / odrzuć / usuń ocenę |
+| `Shift+Z` | Dopasuj oś do okna |
+| `?` | Pokaż wszystkie skróty |
 | `Ctrl+B` | Podziel w miejscu głowicy |
 | `Ctrl+T` | Dodaj przejście |
 | `Ctrl+D` | Duplikuj |
