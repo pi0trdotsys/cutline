@@ -1,0 +1,13 @@
+name: Dependabot auto-merge
+
+# Shared workflow: https://github.com/pi0trdotsys/ci-workflows (merge rules are documented there).
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+
+jobs:
+  automerge:
+    uses: pi0trdotsys/ci-workflows/.github/workflows/dependabot-automerge.yml@766baaae79104239e216a3814e7a96cc572983f5 # v1.0.0
