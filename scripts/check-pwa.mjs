@@ -55,9 +55,30 @@ for (const f of ['sw.js', 'mp4-muxer.js']) {
 
 // 3. index.html: inline scripts parse, ids are unique, local references exist
 const html = read('index.html');
+// Split the document into <script> blocks and the remaining markup with plain
+// string scanning (no HTML-stripping regexps).
+const scripts = [];
+let markup = '';
+{
+  const lower = html.toLowerCase();
+  let pos = 0;
+  for (;;) {
+    const open = lower.indexOf('<script', pos);
+    if (open < 0) break;
+    const openEnd = lower.indexOf('>', open);
+    const close = lower.indexOf('</script', openEnd);
+    if (openEnd < 0 || close < 0) {
+      fail('index.html: unterminated <script> element');
+      break;
+    }
+    markup += html.slice(pos, open);
+    scripts.push({ attrs: html.slice(open + 7, openEnd), code: html.slice(openEnd + 1, close) });
+    pos = lower.indexOf('>', close) + 1;
+  }
+  markup += html.slice(pos);
+}
 let n = 0;
-for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-  const attrs = m[1];
+for (const { attrs, code } of scripts) {
   const src = /\bsrc\s*=\s*["']([^"']+)["']/i.exec(attrs);
   if (src) {
     if (isLocal(src[1]) && !exists(clean(src[1]))) fail(`index.html: script src missing: ${src[1]}`);
@@ -65,15 +86,14 @@ for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
   }
   if (/type\s*=\s*["']module["']/i.test(attrs)) continue;
   n += 1;
-  parse(m[2], `index.html inline script #${n}`);
+  parse(code, `index.html inline script #${n}`);
 }
 const ids = new Map();
-for (const m of html.replace(/<script\b[\s\S]*?<\/script>/gi, '').matchAll(/\sid\s*=\s*["']([^"']+)["']/gi)) {
+for (const m of markup.matchAll(/\sid\s*=\s*["']([^"']+)["']/gi)) {
   ids.set(m[1], (ids.get(m[1]) || 0) + 1);
 }
 for (const [id, c] of ids) if (c > 1) fail(`index.html: duplicate id "${id}" (${c}x)`);
 
-const markup = html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
 for (const m of markup.matchAll(/<(link|img|source|video|audio|iframe)\b[^>]*?\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)) {
   if (isLocal(m[2]) && !exists(clean(m[2]))) fail(`index.html: <${m[1]}> references missing file: ${m[2]}`);
 }
