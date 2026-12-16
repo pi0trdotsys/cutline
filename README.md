@@ -39,7 +39,7 @@ A non-linear video editor that runs entirely in the browser. No upload, no accou
 - Save and open a single `.cutline` file, with or without embedded media ([format](docs/FILE_FORMAT.md)); missing media is re-linked by file name
 - **MP4 export (H.264 + AAC)** with a WebCodecs encoder: frame-accurate, faster than real time, does not need the tab in the foreground
 - Fallback: MP4/WebM via `MediaRecorder` (real-time) where WebCodecs is unavailable
-- Quality presets: 6 / 12 / 20 Mb/s, 1280×720 at 30 fps
+- Project formats: 1080p / 720p at 30 or 60 fps, vertical 9:16 and square; quality presets scale with resolution (about 8 / 16 / 28 Mb/s at 1080p30)
 
 **Platform**
 - Installable PWA, works offline after first load

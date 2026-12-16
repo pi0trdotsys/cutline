@@ -39,7 +39,7 @@ Nieliniowy edytor wideo działający w całości w przeglądarce. Bez wysyłania
 - Zapis i otwieranie pojedynczego pliku `.cutline`, z mediami lub bez ([format](docs/FILE_FORMAT.pl.md)); brakujące media łączone ponownie po nazwie pliku
 - **Eksport MP4 (H.264 + AAC)** koderem WebCodecs: dokładny co do klatki, szybszy niż czas rzeczywisty, nie wymaga aktywnej karty
 - Zapas: MP4/WebM przez `MediaRecorder` (w czasie rzeczywistym), gdy WebCodecs jest niedostępne
-- Jakość: 6 / 12 / 20 Mb/s, 1280×720 przy 30 kl./s
+- Formaty projektu: 1080p / 720p przy 30 lub 60 kl./s, pionowy 9:16 i kwadrat; jakość skaluje się z rozdzielczością (ok. 8 / 16 / 28 Mb/s przy 1080p30)
 
 **Platforma**
 - Instalowalna PWA, działa offline po pierwszym wczytaniu

@@ -2,6 +2,21 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.8.0] — 2026-12-16
+
+### Added / Dodano
+- EN: Project format: 1080p / 720p at 30 or 60 fps, vertical 1080x1920 (9:16) and square 1080x1080; stored in the project and `.cutline` file. New projects default to 1080p/30. Export uses the project format, with bitrate scaled to resolution.
+- PL: Format projektu: 1080p / 720p przy 30 lub 60 kl./s, pionowy 1080x1920 (9:16) i kwadrat 1080x1080; zapisywany w projekcie i pliku `.cutline`. Nowe projekty domyślnie 1080p/30. Eksport używa formatu projektu, a bitrate skaluje się z rozdzielczością.
+- EN/PL: "Fill frame" button in the inspector; export progress shows an estimated time left.
+
+### Fixed / Naprawiono
+- EN: Importing several files at once (file picker or drag and drop) imported only the first one.
+- PL: Import kilku plików naraz (okno wyboru lub przeciągnięcie) wczytywał tylko pierwszy.
+
+### Known limits / Znane ograniczenia
+- EN: Export seeks the source video for every frame; on long-GOP 1080p footage this ran at about 3 fps in a test (10 min of video would take over an hour). Faster sequential decoding is planned.
+- PL: Eksport przeskakuje po klatkach źródła; przy długich materiałach 1080p w teście dawało to ok. 3 kl./s (10 min filmu to ponad godzina). Szybsze dekodowanie sekwencyjne jest w planach.
+
 ## [0.7.0] — 2026-12-12
 
 ### Added / Dodano
