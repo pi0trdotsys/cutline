@@ -277,6 +277,21 @@ body.nob:not(.noi) #mid{grid-template-columns:minmax(0,1fr) 272px}
 body.noi:not(.nob) #mid{grid-template-columns:288px minmax(0,1fr)}
 body.nob.noi #mid{grid-template-columns:minmax(0,1fr)}
 @media (max-width:900px){body.nob #browser,body.noi #inspector{display:none}body.sb #browser{display:flex!important}body.si #inspector{display:flex!important}}
+#subPane{flex:1;min-height:0;flex-direction:column}
+.sbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 10px 4px}
+.sbar button{height:24px;padding:0 8px;font-size:11px}
+.sset{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;padding:6px 10px 8px;border-bottom:1px solid var(--bd);font-size:11px;color:var(--mut);align-items:center}
+.sset select{height:22px;font-size:11px}.sset label.ck{display:flex;gap:6px;align-items:center;cursor:pointer;color:var(--tx)}
+.cues{flex:1;overflow:auto;padding:8px 10px}
+.cue{border:1px solid #343437;border-radius:6px;padding:6px;margin-bottom:8px;background:#1b1b1d}
+.cue.sel{border-color:var(--acc)}
+.cue .ct{display:grid;grid-template-columns:22px 1fr 22px 1fr 22px;gap:4px;align-items:center;margin-bottom:6px}
+.cue .ct input{height:22px;padding:0 4px;font-size:11px;min-width:0;background:#111214;color:var(--tx);border:1px solid #303137;border-radius:4px}
+.cue .ct button{width:22px;height:22px;padding:0;justify-content:center;font-size:11px}
+.cue textarea{font-size:12px;resize:vertical;min-height:40px}
+.cue .ix{color:var(--mut);font-size:10px;text-align:center;cursor:pointer}
+.cues .none{color:var(--mut);padding:8px 2px;line-height:1.5}
+#ruler .cue{position:absolute;bottom:0;height:4px;background:#f5c02e;opacity:.85;border-radius:1px;pointer-events:none;border:0;padding:0;margin:0}
 </style>
 </head>
 <body>
@@ -364,7 +379,7 @@ body.nob.noi #mid{grid-template-columns:minmax(0,1fr)}
 
   <main id="mid">
     <section class="panel" id="browser">
-      <div class="ph"><div class="tabs"><button id="tabM" class="on">Media</button><button id="tabT">Przejścia</button></div><span id="mcount"></span></div>
+      <div class="ph"><div class="tabs"><button id="tabM" class="on">Media</button><button id="tabT">Przejścia</button><button id="tabS">Napisy</button></div><span id="mcount"></span></div>
       <div id="bbar">
         <select id="bFilter" aria-label="Filtr"><option value="all">Wszystkie klipy</option><option value="fav">Ulubione</option><option value="nrej">Bez odrzuconych</option></select>
         <label class="bsearch"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="bSearch" type="text" placeholder="Szukaj" aria-label="Szukaj"></label>
@@ -372,6 +387,7 @@ body.nob.noi #mid{grid-template-columns:minmax(0,1fr)}
       </div>
       <div class="grid" id="mediaGrid"></div>
       <div class="grid" id="trGrid" style="display:none"></div>
+      <div id="subPane" style="display:none"></div>
       <div class="hint" id="bhint">Przeciągnij pliki tutaj lub użyj „Importuj media”. Stuknij + na kafelku, by dołączyć klip na końcu osi, albo przeciągnij go na oś.</div>
     </section>
     <section class="panel" id="viewer">
@@ -459,7 +475,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if
   return /^pl\b/i.test(navigator.language||'')?'pl':'en';})();
 document.documentElement.lang=LANG;
 const L=(pl,en)=>LANG==='pl'?pl:en;
-const EN={"Format projektu (rozdzielczość i liczba klatek)": "Project format (resolution and frame rate)", "Format projektu": "Project format", "Biblioteka (przełącz panel)": "Library (toggle panel)", "Inspektor (przełącz panel)": "Inspector (toggle panel)", "Skróty klawiszowe (?)": "Keyboard shortcuts (?)", "Skróty klawiszowe": "Keyboard shortcuts", "Udostępnij / eksportuj film": "Share / export movie", "Narzędzie": "Tool", "Nadpisz w miejscu głowicy (D)": "Overwrite at the playhead (D)", "Nadpisz": "Overwrite", "Skimming (S): podgląd pod kursorem bez przesuwania głowicy": "Skimming (S): preview under the cursor without moving the playhead", "Wygląd klipów": "Clip appearance", "Dopasuj do okna (Shift+Z)": "Fit to window (Shift+Z)", "Dopasuj do okna": "Fit to window", "Dopasuj": "Fit", "Wszystkie klipy": "All clips", "Ulubione": "Favorites", "Bez odrzuconych": "Hide rejected", "Filtr": "Filter", "Szukaj": "Search", "Widok listy / siatki": "List / grid view", "Pokaż strefy bezpieczne": "Show safe zones", "Powiększenie podglądu": "Viewer zoom", "Poziom dźwięku": "Audio level", "Projekty": "Projects", "Projekty (zapisane lokalnie)": "Projects (saved locally)", "Importuj media": "Import media", "Tytuł": "Title", "Dodaj tytuł nad osią w miejscu głowicy": "Add a title above the timeline at the playhead", "Cofnij": "Undo", "Ponów": "Redo", "Zainstaluj": "Install", "Eksportuj": "Export", "Przejścia": "Transitions", "Biblioteka": "Library", "Podgląd": "Viewer", "Inspektor": "Inspector", "Nazwa projektu": "Project name", "1280×720 · 30 kl./s": "1280×720 · 30 fps", "elem.": "items", "Na początek (Home)": "Go to start (Home)", "Odtwarzaj / pauza (Spacja)": "Play / pause (Space)", "Na koniec (End)": "Go to end (End)", "Wybierz": "Select", "Narzędzie wyboru (A)": "Select tool (A)", "Ostrze": "Blade", "Ostrze (B) – dotknij klip, aby go przeciąć": "Blade (B) – click a clip to cut it", "Dołącz": "Append", "Dołącz zaznaczone media na końcu głównej ścieżki (E)": "Append selected media to the end of the primary storyline (E)", "Wstaw": "Insert", "Wstaw w miejscu głowicy (W)": "Insert at the playhead (W)", "Połącz": "Connect", "Połącz nad głowicą (Q)": "Connect above at the playhead (Q)", "Podziel": "Split", "Podziel w miejscu głowicy (Ctrl+B)": "Split at the playhead (Ctrl+B)", "Przejście": "Transition", "Dodaj przejście (Ctrl+T)": "Add transition (Ctrl+T)", "Duplikuj": "Duplicate", "Rozdziel dźwięk": "Detach audio", "Rozdziel dźwięk od wideo na osobną ścieżkę audio (Ctrl+Shift+S)": "Detach audio from video onto its own audio lane (Ctrl+Shift+S)", "Usuń": "Delete", "Usuń zaznaczone (Delete)": "Delete selection (Delete)", "Przyciąganie": "Snapping", "Oddal": "Zoom out", "Przybliż": "Zoom in", "Połączony": "Connected", "Główna ścieżka": "Primary storyline", "(magnetyczna)": "(magnetic)", "Wycisz ścieżkę": "Mute track", "Głośność ścieżki": "Track volume", "Dołącz na końcu osi": "Append at the end of the timeline", "Upuść pliki, aby zaimportować": "Drop files to import", "(brak pliku)": "(file missing)", "(otwarty)": "(open)", "Przeciągnij pliki tutaj lub użyj „Importuj media”. Stuknij + na kafelku, by dołączyć klip na końcu osi, albo przeciągnij go na oś.": "Drag files here or use “Import media”. Tap + on a tile to append the clip to the end of the timeline, or drag it onto the timeline.", "Zaznacz klip (lub ustaw głowicę przy cięciu) i stuknij przejście – zostanie nałożone na początek klipu. Możesz też przeciągnąć je na granicę klipów.": "Select a clip (or place the playhead at a cut) and tap a transition – it is applied to the start of the clip. You can also drag it onto the boundary between clips.", "Przenikanie": "Dissolve", "Zanik przez czerń": "Dip to black", "Wycieranie z lewej": "Wipe from left", "Wycieranie z prawej": "Wipe from right", "Wycieranie od dołu": "Wipe from bottom", "Przesunięcie w lewo": "Slide left", "Przesunięcie w prawo": "Slide right", "Powiększenie": "Zoom", "Usuń przejście": "Remove transition", "Przejście:": "Transition:", "Rodzaj": "Type", "Przejście jest wyśrodkowane na cięciu. Jeśli klip nie ma zapasu materiału za punktem wyjścia, używana jest zamrożona klatka. Dźwięk jest płynnie zmiksowany.": "The transition is centered on the cut. If a clip has no spare footage past its out point, a frozen frame is used. Audio is cross-faded smoothly.", "Zaznacz klip na osi czasu, aby edytować jego właściwości: przezroczystość, skalę, kolor, efekty, prędkość, głośność i wygaszanie.": "Select a clip on the timeline to edit its properties: opacity, scale, color, effects, speed, volume and fades.", "Wskazówka: kliknij dwukrotnie etykietę parametru, aby przywrócić wartość domyślną.": "Tip: double-click a parameter label to reset it to its default.", "Zaznaczono klipów:": "Clips selected:", "Użyj Usuń lub Duplikuj na pasku osi czasu.": "Use Delete or Duplicate on the timeline toolbar.", "dźwięk z wideo": "audio from video", "wideo": "video", "zdjęcie": "image", "dźwięk": "audio", "generator": "generator", "Wideo": "Video", "Dźwięk": "Audio", "Efekty": "Effects", "Korekcja koloru": "Color correction", "Czas": "Time", "Czas trwania": "Duration", "Długość": "Length", "Rozmiar": "Size", "Kolor": "Color", "Tekst": "Text", "Animacja": "Animation", "Płynna": "Smooth", "Liniowa": "Linear", "Powolny najazd kamery (skala i pozycja)": "Slow camera push-in (scale and position)", "Interpolacja": "Interpolation", "Usuń animację klipu": "Remove clip animation", "Poprzednia klatka kluczowa": "Previous keyframe", "Następna klatka kluczowa": "Next keyframe", "Klatka kluczowa w miejscu głowicy": "Keyframe at the playhead", "Przezroczyst.": "Opacity", "Skala": "Scale", "Obrót": "Rotation", "Pozycja X": "Position X", "Pozycja Y": "Position Y", "Prędkość": "Speed", "Głośność": "Volume", "Narastanie": "Fade in", "Wygaszanie": "Fade out", "Jasność": "Brightness", "Kontrast": "Contrast", "Nasycenie": "Saturation", "Odcień": "Hue", "Rozmycie": "Blur", "Czerń i biel": "Black & white", "Eksport filmu": "Export video", "Jakość": "Quality", "Standardowa (6 Mb/s)": "Standard (6 Mb/s)", "Wysoka (12 Mb/s)": "High (12 Mb/s)", "Maksymalna (20 Mb/s)": "Maximum (20 Mb/s)", "Anuluj": "Cancel", "Zamknij": "Close", "Pobierz": "Download", "Otwórz": "Open", "Nowy projekt": "New project", "Na pewno?": "Sure?", "Ta przeglądarka nie zapisuje MP4 bezpośrednio (potrzebny Chrome/Edge 126+, Safari lub nowszy Chrome na Androidzie). Użyj WebM albo otwórz Cutline w nowszej przeglądarce.": "This browser cannot write MP4 directly (needs Chrome/Edge 126+, Safari, or a recent Chrome on Android). Use WebM or open Cutline in a newer browser.", "Film (": "Video (", ") jest kodowany klatka po klatce, szybciej niż w czasie rzeczywistym. Karta nie musi być na wierzchu.": ") is encoded frame by frame, faster than real time. The tab does not need to be in front.", ") jest nagrywany w czasie rzeczywistym – pozostaw kartę widoczną do końca.": ") is recorded in real time – keep the tab visible until it finishes.", "Eksportowanie MP4…": "Exporting MP4…", "Przygotowanie…": "Preparing…", "Eksportowanie…": "Exporting…", "Kodowanie dźwięku…": "Encoding audio…", "Miksowanie dźwięku…": "Mixing audio…", "Film jest renderowany w czasie rzeczywistym. Pozostaw tę kartę widoczną do końca.": "The video is rendered in real time. Keep this tab visible until it finishes.", "Gotowe –": "Done –", "Jeśli pobieranie jest zablokowane, przytrzymaj/kliknij prawym przyciskiem wideo i wybierz „Zapisz wideo jako…”.": "If downloading is blocked, long-press or right-click the video and choose “Save video as…”.", "Zapisane lokalnie w tej przeglądarce wraz z plikami mediów": "Saved locally in this browser together with the media files", ". Działa offline.": ". Works offline.", "· klipów:": "· clips:", "· plików:": "· files:", "· zajęte": "· used", "Instalacja: w Chrome/Edge użyj przycisku „Zainstaluj”; na iPhonie Udostępnij → „Do ekranu początkowego”.": "To install: in Chrome/Edge use the “Install” button; on iPhone use Share → “Add to Home Screen”.", "Zapis lokalny jest niedostępny w tym widoku przeglądarki (np. tryb prywatny albo osadzona ramka). Możesz zapisywać projekt do pliku albo otworzyć aplikację w osobnej karcie lub zainstalować ją jako PWA.": "Local saving is not available in this browser view (for example private mode or an embedded frame). You can save the project to a file, or open the app in its own tab or install it as a PWA.", "Plik projektu (.cutline)": "Project file (.cutline)", "Dołącz pliki mediów (pełna kopia, większy plik)": "Include media files (full copy, larger file)", "Zapisz do pliku": "Save to file", "Otwórz z pliku": "Open from file", "Brak klipu do podziału w miejscu głowicy": "No clip to split at the playhead", "Brak miejsca na urządzeniu – usuń stare projekty": "Not enough device storage – delete old projects", "Brak obsługiwanego formatu eksportu": "No supported export format", "Błąd zapisu": "Save error", "Dodano:": "Added:", "Dodano na ścieżkę audio A": "Added to audio track A", "Dźwięk rozdzielony na ścieżkę audio": "Audio detached to an audio lane", "Eksport MP4 nie powiódł się:": "MP4 export failed:", "Eksport anulowany": "Export cancelled", "Najpierw zaznacz media w bibliotece": "Select media in the library first", "Nie można wczytać pliku:": "Cannot load file:", "Nie można wczytać": "Cannot load", "Nie udało się uruchomić kodera": "Could not start the encoder", "Nie udało się zapisać pliku": "Could not save the file", "Nieobsługiwany typ pliku:": "Unsupported file type:", "Odtworzono brakujący plik:": "Restored missing file:", "Otwarto projekt z pliku": "Project opened from file", "Otwieranie…": "Opening…", "Otwarto projekt – brakuje plików mediów:": "Project opened – missing media files:", "(zaimportuj je ponownie, zostaną dopasowane po nazwie)": "(import them again; they will be matched by name)", "Oś czasu jest pusta": "The timeline is empty", "Plik projektu:": "Project file:", "Potrzebne są co najmniej dwa klipy na głównej ścieżce": "At least two clips are needed on the primary storyline", "Projekt zapisany": "Project saved", "Ta przeglądarka nie obsługuje eksportu": "This browser does not support export", "Ten format nie jest obsługiwany": "This format is not supported", "To nie jest poprawny plik projektu Cutline": "This is not a valid Cutline project file", "Tryb offline – wszystko działa lokalnie": "Offline mode – everything runs locally", "Upuść na granicę między dwoma klipami": "Drop on the boundary between two clips", "Ustaw głowicę w obrębie klipu": "Place the playhead within the clip", "Zainstalowano Cutline": "Cutline installed", "Zaimportowano:": "Imported:", "Zapis lokalny niedostępny": "Local saving unavailable", "Zapisano ✓": "Saved ✓", "Zapisywanie…": "Saving…", "Zaznacz klip wideo, aby rozdzielić dźwięk": "Select a video clip to detach its audio", "Zduplikowano": "Duplicated", "Gradient animowany": "Animated gradient", "Plansza kolorowa": "Color card", "Wzorzec testowy": "Test pattern", "Przykładowy projekt": "Sample project", "Projekt": "Project", "Twój tytuł": "Your title", "Cutline\nedytor wideo w przeglądarce": "Cutline\nvideo editor in the browser", "Cutline – edytor wideo w przeglądarce": "Cutline – video editor in the browser"};
+const EN={"Napisy": "Captions", "Format projektu (rozdzielczość i liczba klatek)": "Project format (resolution and frame rate)", "Format projektu": "Project format", "Biblioteka (przełącz panel)": "Library (toggle panel)", "Inspektor (przełącz panel)": "Inspector (toggle panel)", "Skróty klawiszowe (?)": "Keyboard shortcuts (?)", "Skróty klawiszowe": "Keyboard shortcuts", "Udostępnij / eksportuj film": "Share / export movie", "Narzędzie": "Tool", "Nadpisz w miejscu głowicy (D)": "Overwrite at the playhead (D)", "Nadpisz": "Overwrite", "Skimming (S): podgląd pod kursorem bez przesuwania głowicy": "Skimming (S): preview under the cursor without moving the playhead", "Wygląd klipów": "Clip appearance", "Dopasuj do okna (Shift+Z)": "Fit to window (Shift+Z)", "Dopasuj do okna": "Fit to window", "Dopasuj": "Fit", "Wszystkie klipy": "All clips", "Ulubione": "Favorites", "Bez odrzuconych": "Hide rejected", "Filtr": "Filter", "Szukaj": "Search", "Widok listy / siatki": "List / grid view", "Pokaż strefy bezpieczne": "Show safe zones", "Powiększenie podglądu": "Viewer zoom", "Poziom dźwięku": "Audio level", "Projekty": "Projects", "Projekty (zapisane lokalnie)": "Projects (saved locally)", "Importuj media": "Import media", "Tytuł": "Title", "Dodaj tytuł nad osią w miejscu głowicy": "Add a title above the timeline at the playhead", "Cofnij": "Undo", "Ponów": "Redo", "Zainstaluj": "Install", "Eksportuj": "Export", "Przejścia": "Transitions", "Biblioteka": "Library", "Podgląd": "Viewer", "Inspektor": "Inspector", "Nazwa projektu": "Project name", "1280×720 · 30 kl./s": "1280×720 · 30 fps", "elem.": "items", "Na początek (Home)": "Go to start (Home)", "Odtwarzaj / pauza (Spacja)": "Play / pause (Space)", "Na koniec (End)": "Go to end (End)", "Wybierz": "Select", "Narzędzie wyboru (A)": "Select tool (A)", "Ostrze": "Blade", "Ostrze (B) – dotknij klip, aby go przeciąć": "Blade (B) – click a clip to cut it", "Dołącz": "Append", "Dołącz zaznaczone media na końcu głównej ścieżki (E)": "Append selected media to the end of the primary storyline (E)", "Wstaw": "Insert", "Wstaw w miejscu głowicy (W)": "Insert at the playhead (W)", "Połącz": "Connect", "Połącz nad głowicą (Q)": "Connect above at the playhead (Q)", "Podziel": "Split", "Podziel w miejscu głowicy (Ctrl+B)": "Split at the playhead (Ctrl+B)", "Przejście": "Transition", "Dodaj przejście (Ctrl+T)": "Add transition (Ctrl+T)", "Duplikuj": "Duplicate", "Rozdziel dźwięk": "Detach audio", "Rozdziel dźwięk od wideo na osobną ścieżkę audio (Ctrl+Shift+S)": "Detach audio from video onto its own audio lane (Ctrl+Shift+S)", "Usuń": "Delete", "Usuń zaznaczone (Delete)": "Delete selection (Delete)", "Przyciąganie": "Snapping", "Oddal": "Zoom out", "Przybliż": "Zoom in", "Połączony": "Connected", "Główna ścieżka": "Primary storyline", "(magnetyczna)": "(magnetic)", "Wycisz ścieżkę": "Mute track", "Głośność ścieżki": "Track volume", "Dołącz na końcu osi": "Append at the end of the timeline", "Upuść pliki, aby zaimportować": "Drop files to import", "(brak pliku)": "(file missing)", "(otwarty)": "(open)", "Przeciągnij pliki tutaj lub użyj „Importuj media”. Stuknij + na kafelku, by dołączyć klip na końcu osi, albo przeciągnij go na oś.": "Drag files here or use “Import media”. Tap + on a tile to append the clip to the end of the timeline, or drag it onto the timeline.", "Zaznacz klip (lub ustaw głowicę przy cięciu) i stuknij przejście – zostanie nałożone na początek klipu. Możesz też przeciągnąć je na granicę klipów.": "Select a clip (or place the playhead at a cut) and tap a transition – it is applied to the start of the clip. You can also drag it onto the boundary between clips.", "Przenikanie": "Dissolve", "Zanik przez czerń": "Dip to black", "Wycieranie z lewej": "Wipe from left", "Wycieranie z prawej": "Wipe from right", "Wycieranie od dołu": "Wipe from bottom", "Przesunięcie w lewo": "Slide left", "Przesunięcie w prawo": "Slide right", "Powiększenie": "Zoom", "Usuń przejście": "Remove transition", "Przejście:": "Transition:", "Rodzaj": "Type", "Przejście jest wyśrodkowane na cięciu. Jeśli klip nie ma zapasu materiału za punktem wyjścia, używana jest zamrożona klatka. Dźwięk jest płynnie zmiksowany.": "The transition is centered on the cut. If a clip has no spare footage past its out point, a frozen frame is used. Audio is cross-faded smoothly.", "Zaznacz klip na osi czasu, aby edytować jego właściwości: przezroczystość, skalę, kolor, efekty, prędkość, głośność i wygaszanie.": "Select a clip on the timeline to edit its properties: opacity, scale, color, effects, speed, volume and fades.", "Wskazówka: kliknij dwukrotnie etykietę parametru, aby przywrócić wartość domyślną.": "Tip: double-click a parameter label to reset it to its default.", "Zaznaczono klipów:": "Clips selected:", "Użyj Usuń lub Duplikuj na pasku osi czasu.": "Use Delete or Duplicate on the timeline toolbar.", "dźwięk z wideo": "audio from video", "wideo": "video", "zdjęcie": "image", "dźwięk": "audio", "generator": "generator", "Wideo": "Video", "Dźwięk": "Audio", "Efekty": "Effects", "Korekcja koloru": "Color correction", "Czas": "Time", "Czas trwania": "Duration", "Długość": "Length", "Rozmiar": "Size", "Kolor": "Color", "Tekst": "Text", "Animacja": "Animation", "Płynna": "Smooth", "Liniowa": "Linear", "Powolny najazd kamery (skala i pozycja)": "Slow camera push-in (scale and position)", "Interpolacja": "Interpolation", "Usuń animację klipu": "Remove clip animation", "Poprzednia klatka kluczowa": "Previous keyframe", "Następna klatka kluczowa": "Next keyframe", "Klatka kluczowa w miejscu głowicy": "Keyframe at the playhead", "Przezroczyst.": "Opacity", "Skala": "Scale", "Obrót": "Rotation", "Pozycja X": "Position X", "Pozycja Y": "Position Y", "Prędkość": "Speed", "Głośność": "Volume", "Narastanie": "Fade in", "Wygaszanie": "Fade out", "Jasność": "Brightness", "Kontrast": "Contrast", "Nasycenie": "Saturation", "Odcień": "Hue", "Rozmycie": "Blur", "Czerń i biel": "Black & white", "Eksport filmu": "Export video", "Jakość": "Quality", "Standardowa (6 Mb/s)": "Standard (6 Mb/s)", "Wysoka (12 Mb/s)": "High (12 Mb/s)", "Maksymalna (20 Mb/s)": "Maximum (20 Mb/s)", "Anuluj": "Cancel", "Zamknij": "Close", "Pobierz": "Download", "Otwórz": "Open", "Nowy projekt": "New project", "Na pewno?": "Sure?", "Ta przeglądarka nie zapisuje MP4 bezpośrednio (potrzebny Chrome/Edge 126+, Safari lub nowszy Chrome na Androidzie). Użyj WebM albo otwórz Cutline w nowszej przeglądarce.": "This browser cannot write MP4 directly (needs Chrome/Edge 126+, Safari, or a recent Chrome on Android). Use WebM or open Cutline in a newer browser.", "Film (": "Video (", ") jest kodowany klatka po klatce, szybciej niż w czasie rzeczywistym. Karta nie musi być na wierzchu.": ") is encoded frame by frame, faster than real time. The tab does not need to be in front.", ") jest nagrywany w czasie rzeczywistym – pozostaw kartę widoczną do końca.": ") is recorded in real time – keep the tab visible until it finishes.", "Eksportowanie MP4…": "Exporting MP4…", "Przygotowanie…": "Preparing…", "Eksportowanie…": "Exporting…", "Kodowanie dźwięku…": "Encoding audio…", "Miksowanie dźwięku…": "Mixing audio…", "Film jest renderowany w czasie rzeczywistym. Pozostaw tę kartę widoczną do końca.": "The video is rendered in real time. Keep this tab visible until it finishes.", "Gotowe –": "Done –", "Jeśli pobieranie jest zablokowane, przytrzymaj/kliknij prawym przyciskiem wideo i wybierz „Zapisz wideo jako…”.": "If downloading is blocked, long-press or right-click the video and choose “Save video as…”.", "Zapisane lokalnie w tej przeglądarce wraz z plikami mediów": "Saved locally in this browser together with the media files", ". Działa offline.": ". Works offline.", "· klipów:": "· clips:", "· plików:": "· files:", "· zajęte": "· used", "Instalacja: w Chrome/Edge użyj przycisku „Zainstaluj”; na iPhonie Udostępnij → „Do ekranu początkowego”.": "To install: in Chrome/Edge use the “Install” button; on iPhone use Share → “Add to Home Screen”.", "Zapis lokalny jest niedostępny w tym widoku przeglądarki (np. tryb prywatny albo osadzona ramka). Możesz zapisywać projekt do pliku albo otworzyć aplikację w osobnej karcie lub zainstalować ją jako PWA.": "Local saving is not available in this browser view (for example private mode or an embedded frame). You can save the project to a file, or open the app in its own tab or install it as a PWA.", "Plik projektu (.cutline)": "Project file (.cutline)", "Dołącz pliki mediów (pełna kopia, większy plik)": "Include media files (full copy, larger file)", "Zapisz do pliku": "Save to file", "Otwórz z pliku": "Open from file", "Brak klipu do podziału w miejscu głowicy": "No clip to split at the playhead", "Brak miejsca na urządzeniu – usuń stare projekty": "Not enough device storage – delete old projects", "Brak obsługiwanego formatu eksportu": "No supported export format", "Błąd zapisu": "Save error", "Dodano:": "Added:", "Dodano na ścieżkę audio A": "Added to audio track A", "Dźwięk rozdzielony na ścieżkę audio": "Audio detached to an audio lane", "Eksport MP4 nie powiódł się:": "MP4 export failed:", "Eksport anulowany": "Export cancelled", "Najpierw zaznacz media w bibliotece": "Select media in the library first", "Nie można wczytać pliku:": "Cannot load file:", "Nie można wczytać": "Cannot load", "Nie udało się uruchomić kodera": "Could not start the encoder", "Nie udało się zapisać pliku": "Could not save the file", "Nieobsługiwany typ pliku:": "Unsupported file type:", "Odtworzono brakujący plik:": "Restored missing file:", "Otwarto projekt z pliku": "Project opened from file", "Otwieranie…": "Opening…", "Otwarto projekt – brakuje plików mediów:": "Project opened – missing media files:", "(zaimportuj je ponownie, zostaną dopasowane po nazwie)": "(import them again; they will be matched by name)", "Oś czasu jest pusta": "The timeline is empty", "Plik projektu:": "Project file:", "Potrzebne są co najmniej dwa klipy na głównej ścieżce": "At least two clips are needed on the primary storyline", "Projekt zapisany": "Project saved", "Ta przeglądarka nie obsługuje eksportu": "This browser does not support export", "Ten format nie jest obsługiwany": "This format is not supported", "To nie jest poprawny plik projektu Cutline": "This is not a valid Cutline project file", "Tryb offline – wszystko działa lokalnie": "Offline mode – everything runs locally", "Upuść na granicę między dwoma klipami": "Drop on the boundary between two clips", "Ustaw głowicę w obrębie klipu": "Place the playhead within the clip", "Zainstalowano Cutline": "Cutline installed", "Zaimportowano:": "Imported:", "Zapis lokalny niedostępny": "Local saving unavailable", "Zapisano ✓": "Saved ✓", "Zapisywanie…": "Saving…", "Zaznacz klip wideo, aby rozdzielić dźwięk": "Select a video clip to detach its audio", "Zduplikowano": "Duplicated", "Gradient animowany": "Animated gradient", "Plansza kolorowa": "Color card", "Wzorzec testowy": "Test pattern", "Przykładowy projekt": "Sample project", "Projekt": "Project", "Twój tytuł": "Your title", "Cutline\nedytor wideo w przeglądarce": "Cutline\nvideo editor in the browser", "Cutline – edytor wideo w przeglądarce": "Cutline – video editor in the browser"};
 const ENRE=(()=>{const keys=Object.keys(EN).sort((a,b)=>b.length-a.length),L='\\p{L}\\p{N}';
   const esc=k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   return new RegExp(keys.map(k=>(/^[\p{L}\p{N}]/u.test(k)?`(?<![${L}])`:'')+esc(k)+(/[\p{L}\p{N}]$/u.test(k)?`(?![${L}])`:'')).join('|'),'gu');})();
@@ -625,6 +641,7 @@ function paintClip(cx,c,t,o){
 }
 const cv=$('#cv'),cx=cv.getContext('2d');
 S.fmt=[1280,720,30];
+const defSub=()=>({size:34,pos:'bottom',bg:1,burn:1});S.subs=[];S.subStyle=defSub();
 function setFormat(f){f=(f&&f.length>=3)?f:[1280,720,30];W=f[0];H=f[1];FPS=f[2];S.fmt=[W,H,FPS];
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
   const sel=$('#vFmt');if(sel){if(!sel.options.length)FORMATS.forEach(x=>{const o=document.createElement('option');o.value=x[0]+'x'+x[1]+'x'+x[2];o.textContent=x[3];sel.appendChild(o);});
@@ -633,13 +650,13 @@ function setFormat(f){f=(f&&f.length>=3)?f:[1280,720,30];W=f[0];H=f[1];FPS=f[2];
 function fmtLabel(){return W+'×'+H+' · '+FPS+' fps';}
 function draw(){cx.globalAlpha=1;cx.filter='none';cx.fillStyle='#000';cx.fillRect(0,0,W,H);
   const ls=layersAt(S.t),tr=ls.find(l=>l.tr),to=tr?applyTr(tr.tr.type,tr.tr.p):null;
-  for(const l of ls){const o=l.ext?Object.assign({nofade:1},to[0]):l.tr?Object.assign({nofade:1},to[1]):null;paintClip(cx,l.c,S.t,o);}}
+  for(const l of ls){const o=l.ext?Object.assign({nofade:1},to[0]):l.tr?Object.assign({nofade:1},to[1]):null;paintClip(cx,l.c,S.t,o);}drawSubs(cx,S.t);}
 function redraw(){if(S.playing||rafDraw)return;rafDraw=requestAnimationFrame(()=>{rafDraw=0;draw();});}
 
 /* ---------- history ---------- */
 const HS={u:[],r:[]};
-const snap=()=>JSON.stringify([S.clips,S.markers]);
-function restore(s){const [c,m]=JSON.parse(s);S.clips=c;S.markers=m;}
+const snap=()=>JSON.stringify([S.clips,S.markers,S.subs]);
+function restore(s){const [c,m,sb]=JSON.parse(s);S.clips=c;S.markers=m;S.subs=sb||[];if(typeof renderSubs==='function')renderSubs();}
 function pushUndo(){HS.u.push(snap());if(HS.u.length>200)HS.u.shift();HS.r.length=0;updBtns();}
 function undo(){if(!HS.u.length)return;HS.r.push(snap());restore(HS.u.pop());cleanSel();afterEdit();}
 function redo(){if(!HS.r.length)return;HS.u.push(snap());restore(HS.r.pop());cleanSel();afterEdit();}
@@ -650,7 +667,7 @@ function updBtns(){$('#bUndo').disabled=!HS.u.length;$('#bRedo').disabled=!HS.r.
 function newClip(m,over){
   const d=isAV(m)?m.duration:(m.kind==='title'?4:5);
   return Object.assign({id:id(),mediaId:m.id,lane:0,order:0,start:0,in:0,len:d,trans:null},DEF,m.type==='gen'?genDefaults(m.kind):{},over);}
-function afterEdit(){relayout();gc();renderTL();renderInspector();updBtns();seek(S.t);scheduleSave();}
+function afterEdit(){if(typeof renderSubs==='function')renderSubs();relayout();gc();renderTL();renderInspector();updBtns();seek(S.t);scheduleSave();}
 function splitClip(c,t){const lt=t-c.start;const c2=Object.assign({},c,{id:id(),start:t,in:c.in+lt*c.speed,len:c.len-lt,order:c.order+.5,fadeIn:0,trans:null,kf:null});
   if(c.kf){c.kf=JSON.parse(JSON.stringify(c.kf));c2.kf={};const k1={};
     for(const key in c.kf){const vs=V(c,key,t),ks=c.kf[key];
@@ -746,6 +763,7 @@ function renderRuler(){
   let h='';for(let i=0;i<n;i++){const t=i*step,x=t*S.pps;h+=`<div class="t M" style="left:${x}px"></div><div class="l" style="left:${x}px">${fmtR(t,step)}</div>`;
     for(let j=1;j<5;j++)h+=`<div class="t" style="left:${x+j*step*S.pps/5}px"></div>`;}
   S.markers.forEach(t=>{h+=`<div class="mk" style="left:${t*S.pps}px"></div>`;});
+  S.subs.forEach(c=>{h+=`<div class="cue" style="left:${c.s*S.pps}px;width:${Math.max(3,(c.e-c.s)*S.pps)}px"></div>`;});
   $('#ruler').innerHTML=h;
 }
 function fmtR(t,step){const m=Math.floor(t/60),s=t-m*60;return m+':'+(step<1?s.toFixed(1).padStart(4,'0'):String(Math.round(s)).padStart(2,'0'));}
@@ -972,7 +990,7 @@ function scheduleSave(){if(!DBOK||!S.pid)return;clearTimeout(saveT);setStat('Zap
 async function saveNow(){
   if(!DBOK||!S.pid)return;clearTimeout(saveT);const fresh=[];
   try{const db=await getDB();
-    const meta={id:S.pid,name:S.name,updated:Date.now(),clips:S.clips,markers:S.markers,tracks:S.tracks,pps:S.pps,fmt:S.fmt,
+    const meta={id:S.pid,name:S.name,updated:Date.now(),clips:S.clips,markers:S.markers,tracks:S.tracks,pps:S.pps,fmt:S.fmt,subs:S.subs,subStyle:S.subStyle,
       media:media.map(m=>({id:m.id,name:m.name,type:m.type,kind:m.kind,duration:m.duration,w:m.w,h:m.h,thumb:m.thumb,peaks:m.peaks,rate:m.rate,pk:m.pk}))};
     await new Promise((res,rej)=>{const t=db.transaction(['projects','blobs'],'readwrite');t.objectStore('projects').put(meta);const bs=t.objectStore('blobs');
       media.forEach(m=>{if(m.blob&&!m.saved){bs.put(m.blob,S.pid+'/'+m.id);m.saved=true;fresh.push(m);}});
@@ -981,7 +999,7 @@ async function saveNow(){
     setStat('Zapisano ✓');
   }catch(e){fresh.forEach(m=>m.saved=false);setStat('Błąd zapisu');if(e&&e.name==='QuotaExceededError')toast('Brak miejsca na urządzeniu – usuń stare projekty');}
 }
-function resetSession(){pause();dropEls();media.forEach(m=>{if(m.url)URL.revokeObjectURL(m.url);});media.length=0;S.clips=[];S.markers=[];S.tracks=defTracks();S.sel=new Set();S.selTrans=null;S.selMedia=null;S.t=0;HS.u=[];HS.r=[];}
+function resetSession(){pause();dropEls();media.forEach(m=>{if(m.url)URL.revokeObjectURL(m.url);});media.length=0;S.clips=[];S.markers=[];S.subs=[];S.subStyle=defSub();S.tracks=defTracks();S.sel=new Set();S.selTrans=null;S.selMedia=null;S.t=0;HS.u=[];HS.r=[];}
 function renderAll(){$('#pname').value=S.name;media.forEach(genStrip);renderGutter();renderBrowser();renderTL();renderInspector();updBtns();seek(S.t);}
 async function openProject(pid){
   const db=await getDB();const p=await rq(db.transaction('projects').objectStore('projects').get(pid));if(!p)return false;
@@ -990,7 +1008,7 @@ async function openProject(pid){
     if(m.type!=='gen'){const blob=await rq(db.transaction('blobs').objectStore('blobs').get(p.id+'/'+m.id));
       if(blob){m.blob=blob;m.saved=true;m.url=URL.createObjectURL(blob);if(m.type==='image'){m.img=new Image();m.img.src=m.url;try{await m.img.decode();}catch(e){}}}else m.missing=true;}
     media.push(m);}
-  S.clips=p.clips.filter(c=>M(c.mediaId));S.markers=p.markers||[];S.tracks=p.tracks||defTracks();S.pid=p.id;S.name=p.name;S.pps=p.pps||90;setFormat(p.fmt);
+  S.clips=p.clips.filter(c=>M(c.mediaId));S.markers=p.markers||[];S.tracks=p.tracks||defTracks();S.pid=p.id;S.name=p.name;S.pps=p.pps||90;setFormat(p.fmt);S.subs=p.subs||[];S.subStyle=Object.assign(defSub(),p.subStyle||{});
   let mx=0;[...S.clips.map(c=>c.id),...media.map(m=>m.id)].forEach(x=>{const n=parseInt(String(x).slice(1));if(n>mx)mx=n;});_id=mx+1;
   S.selMedia=media.length?media[0].id:null;relayout();renderAll();setZoom(S.pps);
   try{localStorage.setItem('cutline.cur',S.pid);}catch(e){}return true;
@@ -1041,7 +1059,7 @@ function bindFileBox(){$('#fSave').onclick=()=>exportProjectFile($('#fMedia').ch
   $('#fIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f){closeModal();openProjectFile(f);}};}
 async function exportProjectFile(withMedia){
   try{await saveNow();}catch(e){}
-  const meta={fmt:'cutline',v:1,name:S.name,clips:S.clips,markers:S.markers,tracks:S.tracks,pps:S.pps,vfmt:S.fmt,media:[]},parts=[];let off=0;
+  const meta={fmt:'cutline',v:1,name:S.name,clips:S.clips,markers:S.markers,tracks:S.tracks,pps:S.pps,vfmt:S.fmt,subs:S.subs,subStyle:S.subStyle,media:[]},parts=[];let off=0;
   for(const m of media){const mm={id:m.id,name:m.name,type:m.type,kind:m.kind,duration:m.duration,w:m.w,h:m.h,thumb:m.thumb,peaks:m.peaks,rate:m.rate,pk:m.pk};
     if(m.blob&&withMedia){mm.mime=m.blob.type||'';mm.off=off;mm.size=m.blob.size;off+=m.blob.size;parts.push(m.blob);}meta.media.push(mm);}
   const hdr=new TextEncoder().encode(JSON.stringify(meta)),head=new Uint8Array(12+hdr.length),dv=new DataView(head.buffer);
@@ -1063,7 +1081,7 @@ async function openProjectFile(file){
           if(m.type==='image'){m.img=new Image();m.img.src=m.url;try{await m.img.decode();}catch(e){}}}
         else m.missing=true;}
       media.push(m);}
-    S.clips=meta.clips.filter(c=>M(c.mediaId));S.markers=meta.markers||[];S.tracks=meta.tracks||defTracks();S.name=meta.name||tr('Projekt');S.pps=meta.pps||90;setFormat(meta.vfmt);
+    S.clips=meta.clips.filter(c=>M(c.mediaId));S.markers=meta.markers||[];S.tracks=meta.tracks||defTracks();S.name=meta.name||tr('Projekt');S.pps=meta.pps||90;setFormat(meta.vfmt);S.subs=meta.subs||[];S.subStyle=Object.assign(defSub(),meta.subStyle||{});
     S.pid='p'+Date.now().toString(36)+Math.floor(Math.random()*99);
     let mx=0;[...S.clips.map(c=>c.id),...media.map(m=>m.id)].forEach(x=>{const k=parseInt(String(x).slice(1));if(k>mx)mx=k;});_id=mx+1;
     S.selMedia=media.length?media[0].id:null;relayout();renderAll();setZoom(S.pps);
@@ -1087,14 +1105,21 @@ async function startExport(){
   modal(`<h3>Eksport filmu</h3>
     <div class="row" style="grid-template-columns:90px 1fr"><label>Format</label><select id="xFmt">${wc?'<option value="mp4wc">MP4 (H.264 + AAC)</option>':mp4?'<option value="mp4">MP4 (H.264 + AAC)</option>':''}${web?'<option value="webm">WebM (VP9/VP8 + Opus)</option>':''}</select></div>
     <div class="row" style="grid-template-columns:90px 1fr"><label>Jakość</label><select id="xQ">${[['Standardowa',6],['Wysoka',12],['Maksymalna',20]].map(([n,b])=>{const v=Math.round(b*Math.pow(W*H*FPS/(1280*720*30),.6));return `<option value="${v}"${b===12?' selected':''}>${n} (${v} Mb/s)</option>`;}).join('')}</select></div>
+    <div class="row" id="xLRow" style="grid-template-columns:90px 1fr auto"><label>${L('Głośność','Loudness')}</label><select id="xLuf"><option value="-14" selected>${L('Normalizuj: YouTube (−14 LUFS)','Normalize: YouTube (−14 LUFS)')}</option><option value="-16">${L('Normalizuj: −16 LUFS (podcast / mobile)','Normalize: −16 LUFS (podcast / mobile)')}</option><option value="-23">${L('Normalizuj: −23 LUFS (TV, EBU R128)','Normalize: −23 LUFS (TV, EBU R128)')}</option><option value="">${L('Bez zmian','No change')}</option></select><button id="xMeas">${L('Zmierz','Measure')}</button></div>
+    <div class="sub" id="xLoud" style="margin:-2px 0 8px"></div>
     <div class="sub" style="margin-bottom:6px">${L('Format projektu: ','Project format: ')}${fmtLabel()}</div>
     ${(mp4||wc)?'':'<div class="sub">Ta przeglądarka nie zapisuje MP4 bezpośrednio (potrzebny Chrome/Edge 126+, Safari lub nowszy Chrome na Androidzie). Użyj WebM albo otwórz Cutline w nowszej przeglądarce.</div>'}
     <div class="sub" id="xNote" style="margin-top:8px"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button id="xGo" class="pri">Eksportuj</button><button id="xClose">Anuluj</button></div>`);
   const sz=()=>{const lng=T>120?L(' Długie materiały w wysokiej rozdzielczości mogą się eksportować wielokrotnie dłużej niż trwa film (wolne przeskakiwanie po klatkach źródła); w trakcie widać szacowany czas.',' Long high-resolution footage can take many times longer than the video itself to export (slow frame seeking in the source); an estimate is shown while it runs.'):'';const mb=T*(+$('#xQ').value+.19)/8;return lng+(mb>1400?L(' Uwaga: plik będzie duży (ok. '+(mb/1000).toFixed(1)+' GB) i powstaje w pamięci – przy bardzo długich filmach wybierz niższą jakość.',' Warning: the file will be large (about '+(mb/1000).toFixed(1)+' GB) and is built in memory – for very long videos pick a lower quality.'):'');};
   const note=()=>{$('#xNote').textContent=sz()+' '+$('#xFmt').value==='mp4wc'?`Film (${tc(T)}) jest kodowany klatka po klatce, szybciej niż w czasie rzeczywistym. Karta nie musi być na wierzchu.`:`Film (${tc(T)}) jest nagrywany w czasie rzeczywistym – pozostaw kartę widoczną do końca.`;};
-  $('#xFmt').onchange=note;$('#xQ').onchange=note;note();
-  $('#xClose').onclick=closeModal;$('#xGo').onclick=()=>{const f=$('#xFmt').value,b=+$('#xQ').value*1e6;f==='mp4wc'?exportMp4(b):doExport(f,b);};
+  $('#xFmt').onchange=()=>{note();$('#xLRow').style.display=$('#xFmt').value==='mp4wc'?'':'none';};$('#xQ').onchange=note;note();$('#xLRow').style.display=$('#xFmt').value==='mp4wc'?'':'none';
+  $('#xMeas').onclick=async()=>{const b=$('#xMeas');b.disabled=true;b.textContent=L('Mierzenie…','Measuring…');
+    try{pause();const mix=await renderMixdown(T),m=measureLoud([mix.getChannelData(0),mix.getChannelData(1)],mix.sampleRate);
+      $('#xLoud').textContent=m?L(`Zmierzono: ${m.lufs.toFixed(1)} LUFS, szczyt ${(20*Math.log10(m.peak)).toFixed(1)} dBFS.`,`Measured: ${m.lufs.toFixed(1)} LUFS, peak ${(20*Math.log10(m.peak)).toFixed(1)} dBFS.`):L('Brak dźwięku w projekcie.','No audio in the project.');}
+    catch(e){$('#xLoud').textContent=L('Nie udało się zmierzyć głośności.','Could not measure loudness.');}
+    b.disabled=false;b.textContent=L('Zmierz','Measure');};
+  $('#xClose').onclick=closeModal;$('#xGo').onclick=()=>{const f=$('#xFmt').value,b=+$('#xQ').value*1e6;f==='mp4wc'?exportMp4(b,$('#xLuf').value):doExport(f,b);};
 }
 /* ---- szybki eksport MP4: WebCodecs (H.264 + AAC) + mp4-muxer ---- */
 const avcCodec=()=>W*H*FPS>63e6?'avc1.64002a':'avc1.640028';
@@ -1203,7 +1228,7 @@ async function renderMixdown(T){
     const n=Math.max(2,Math.ceil(tDur*100)),cu=new Float32Array(n);for(let k=0;k<n;k++)cu[k]=Math.max(0,audEnv(c,s0+tDur*k/(n-1),pr));
     g.gain.setValueCurveAtTime(cu,s0,tDur);src.start(s0,o0,srcDur);}
   return oc.startRendering();}
-async function exportMp4(bps){
+async function exportMp4(bps,luf){
   const T=total();if(!T){toast('Oś czasu jest pusta');return;}
   pause();S.exporting=true;S.rate=1;let cancel=false;const keepT=S.t;
   modal(`<h3>Eksportowanie MP4…</h3><div class="sub" id="xSt">Przygotowanie…</div><div class="bar"><i id="pbar"></i></div><div style="text-align:right"><button id="xCancel">Anuluj</button></div>`);
@@ -1229,6 +1254,7 @@ async function exportMp4(bps){
     await venc.flush();if(err)throw err;
     st('Miksowanie dźwięku…',.87);await tick();
     const mix=await renderMixdown(T);
+    if(luf){st(L('Normalizacja głośności…','Normalizing loudness…'),.9);await tick();S.expNote=normalizeMix(mix,+luf);}
     if(cancel)throw new Error('cancel');
     st('Kodowanie dźwięku…',.93);await tick();
     aenc=new AudioEncoder({output:(c,m)=>muxer.addAudioChunk(c,m),error:e=>{err=e;}});
@@ -1272,6 +1298,8 @@ function showResult(blob){
     <div class="sub" style="margin-bottom:12px">Jeśli pobieranie jest zablokowane, przytrzymaj/kliknij prawym przyciskiem wideo i wybierz „Zapisz wideo jako…”.</div>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button id="dl" class="pri">${ico('download')}Pobierz</button><button id="xClose">Zamknij</button></div>`);
   $('#xClose').onclick=closeModal;
+  if(S.expNote||S.subs.length){const d=mk('div','sub',(S.expNote?esc(S.expNote):''));d.style.marginBottom='10px';$('#mbox').insertBefore(d,$('#dl').parentNode);S.expNote=null;
+    if(S.subs.length){const b=mk('button',null,ico('download')+L('Napisy (.srt)','Captions (.srt)'));b.onclick=exportSrt;$('#dl').parentNode.insertBefore(b,$('#dl'));}}
   $('#dl').onclick=()=>saveBlob(blob,fileSafe(S.name)+'.'+ext);
 }
 $('#modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal'&&!S.exporting)closeModal();});
@@ -1492,6 +1520,108 @@ function showKeys(){let h='<h3>'+L('Skróty klawiszowe','Keyboard shortcuts')+'<
 $('#bKeys').onclick=showKeys;
 setTool('select');setFormat(S.fmt);
 requestAnimationFrame(()=>{layoutSafe();drawMeter(true);});
+
+
+/* ---------- napisy (captions) ---------- */
+const tcS=t=>{t=Math.max(0,t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=Math.floor(t%60),ms=Math.round((t-Math.floor(t))*1000);
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+','+String(Math.min(999,ms)).padStart(3,'0');};
+function toSrt(){return S.subs.slice().sort((a,b)=>a.s-b.s).map((c,i)=>(i+1)+'\n'+tcS(c.s)+' --> '+tcS(c.e)+'\n'+String(c.t||'').replace(/\r/g,'').trim()+'\n').join('\n');}
+function parseSrt(txt){const out=[];txt=txt.replace(/^\uFEFF/,'').replace(/\r/g,'');
+  const T=x=>{const m=x.trim().match(/(?:(\d+):)?(\d+):(\d+)[,.](\d{1,3})/);return m?(+(m[1]||0))*3600+(+m[2])*60+(+m[3])+(+m[4].padEnd(3,'0'))/1000:NaN;};
+  for(const blk of txt.split(/\n\s*\n/)){const ln=blk.split('\n'),k=ln.findIndex(l=>l.includes('-->'));if(k<0)continue;
+    const [a,b]=ln[k].split('-->'),s0=T(a),e0=T(b||'');if(!isFinite(s0)||!isFinite(e0)||e0<=s0)continue;
+    const t=ln.slice(k+1).join('\n').replace(/<[^>]+>/g,'').replace(/\{\\[^}]*\}/g,'').trim();if(t)out.push({id:id(),s:s0,e:e0,t});}
+  return out;}
+function exportSrt(){if(!S.subs.length){toast(L('Brak napisów do zapisania','No captions to save'));return;}
+  saveBlob(new Blob([toSrt()],{type:'application/x-subrip'}),fileSafe(S.name)+'.srt');}
+function wrapText(x,text,maxW){const out=[];String(text||'').split('\n').forEach(p=>{let line='';p.split(/\s+/).filter(Boolean).forEach(w=>{const tst=line?line+' '+w:w;if(line&&x.measureText(tst).width>maxW){out.push(line);line=w;}else line=tst;});if(line)out.push(line);});return out;}
+function drawSubs(x,t){const st=S.subStyle;if(!S.subs.length||!st.burn)return;const act=S.subs.filter(c=>t>=c.s&&t<c.e&&String(c.t||'').trim());if(!act.length)return;
+  const fs=st.size*H/720;x.save();x.globalAlpha=1;x.filter='none';x.font='600 '+fs+'px "Segoe UI","Helvetica Neue",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  const lines=[];act.forEach(c=>wrapText(x,c.t,W*.86).forEach(l=>lines.push(l)));const lh=fs*1.3,tot=lines.length*lh,m=H*.07;
+  let y0=st.pos==='top'?m:st.pos==='middle'?(H-tot)/2:H-m-tot;
+  lines.forEach((l,i)=>{const y=y0+i*lh+lh/2,w=x.measureText(l).width;
+    if(st.bg){x.fillStyle='rgba(0,0,0,.62)';const pw=fs*.35,ph=fs*.08,r=fs*.18,bx=W/2-w/2-pw,by=y-lh/2+ph,bw=w+pw*2,bh=lh-ph*2;
+      x.beginPath();x.moveTo(bx+r,by);x.arcTo(bx+bw,by,bx+bw,by+bh,r);x.arcTo(bx+bw,by+bh,bx,by+bh,r);x.arcTo(bx,by+bh,bx,by,r);x.arcTo(bx,by,bx+bw,by,r);x.fill();}
+    else{x.lineJoin='round';x.lineWidth=fs*.14;x.strokeStyle='rgba(0,0,0,.85)';x.strokeText(l,W/2,y);}
+    x.fillStyle='#fff';x.fillText(l,W/2,y);});
+  x.restore();}
+function subEdit(fn,full){pushUndo();fn();S.subs.sort((a,b)=>a.s-b.s);scheduleSave();renderRuler();draw();if(full)renderSubs();}
+function addCue(s0,e0,t){const c={id:id(),s:+s0.toFixed(2),e:+e0.toFixed(2),t:t||''};S.subs.push(c);return c;}
+function renderSubs(){const p=$('#subPane');if(!p||p.style.display==='none')return;
+  const keep=p.querySelector('.cues'),sc0=keep?keep.scrollTop:0;p.innerHTML='';
+  const bar=mk('div','sbar');
+  const b1=mk('button','pri',ico('plus')+L('Dodaj w miejscu głowicy','Add at playhead')),b2=mk('button',null,L('Wklej tekst…','Paste text…')),b3=mk('button',null,L('Importuj .srt','Import .srt')),b4=mk('button',null,L('Eksportuj .srt','Export .srt'));
+  bar.append(b1,b2,b3,b4);p.appendChild(bar);
+  const set=mk('div','sset');
+  set.innerHTML=`<label>${L('Rozmiar','Size')}<select id="sSize"><option value="26">${L('Mały','Small')}</option><option value="34">${L('Średni','Medium')}</option><option value="46">${L('Duży','Large')}</option><option value="60">${L('Bardzo duży','Extra large')}</option></select></label>
+   <label>${L('Pozycja','Position')}<select id="sPos"><option value="bottom">${L('Dół','Bottom')}</option><option value="middle">${L('Środek','Middle')}</option><option value="top">${L('Góra','Top')}</option></select></label>
+   <label class="ck"><input type="checkbox" id="sBg"> ${L('Tło pod tekstem','Text background')}</label><label class="ck"><input type="checkbox" id="sBurn"> ${L('Wypal w filmie','Burn into video')}</label>`;
+  p.appendChild(set);
+  const st=S.subStyle,sz=set.querySelector('#sSize');if(![...sz.options].some(o=>+o.value===st.size)){const o=mk('option',null,st.size+'');o.value=st.size;sz.appendChild(o);}
+  sz.value=st.size;set.querySelector('#sPos').value=st.pos;set.querySelector('#sBg').checked=!!st.bg;set.querySelector('#sBurn').checked=!!st.burn;
+  const chg=()=>{pushUndo();st.size=+sz.value;st.pos=set.querySelector('#sPos').value;st.bg=set.querySelector('#sBg').checked?1:0;st.burn=set.querySelector('#sBurn').checked?1:0;scheduleSave();draw();};
+  set.querySelectorAll('select,input').forEach(e=>e.onchange=chg);
+  const list=mk('div','cues');p.appendChild(list);
+  if(!S.subs.length)list.appendChild(mk('div','none',L('Brak napisów. Ustaw głowicę i kliknij „Dodaj w miejscu głowicy”, wklej tekst (zostanie rozłożony na osi) albo zaimportuj plik .srt. Napisy można wypalić w filmie i zapisać jako .srt do YouTube.','No captions yet. Place the playhead and click "Add at playhead", paste a text (it is spread over the timeline) or import an .srt file. Captions can be burned into the video and saved as .srt for YouTube.')));
+  S.subs.forEach((c,i)=>{const d=mk('div','cue'+(S.subSel===c.id?' sel':''));
+    d.innerHTML=`<div class="ct"><span class="ix" title="${L('Przejdź do napisu','Go to caption')}">${i+1}</span><input type="number" min="0" step=".1" class="cs" title="${L('Początek (s)','Start (s)')}"><button class="bs" title="${L('Początek = głowica','Start = playhead')}">[</button><input type="number" min="0" step=".1" class="ce" title="${L('Koniec (s)','End (s)')}"><button class="be" title="${L('Koniec = głowica','End = playhead')}">]</button></div><textarea rows="2" placeholder="${L('Tekst napisu','Caption text')}"></textarea><div style="text-align:right;margin-top:4px"><button class="bd" title="${L('Usuń napis','Delete caption')}">${ico('trash')}</button></div>`;
+    const cs=d.querySelector('.cs'),ce=d.querySelector('.ce'),ta=d.querySelector('textarea');cs.value=c.s.toFixed(2);ce.value=c.e.toFixed(2);ta.value=c.t;
+    d.querySelector('.ix').onclick=()=>{S.subSel=c.id;seek(c.s+.01);renderSubs();};
+    cs.onchange=()=>{const v=Math.max(0,parseFloat(cs.value)||0);subEdit(()=>{c.s=v;if(c.e<=v+.1)c.e=v+.5;},true);};
+    ce.onchange=()=>{const v=parseFloat(ce.value)||0;subEdit(()=>{c.e=Math.max(c.s+.1,v);},true);};
+    d.querySelector('.bs').onclick=()=>subEdit(()=>{c.s=+S.t.toFixed(2);if(c.e<=c.s+.1)c.e=c.s+1;},true);
+    d.querySelector('.be').onclick=()=>subEdit(()=>{c.e=Math.max(c.s+.1,+S.t.toFixed(2));},true);
+    d.querySelector('.bd').onclick=()=>subEdit(()=>{S.subs=S.subs.filter(x=>x!==c);},true);
+    let dirty=false;ta.oninput=()=>{if(!dirty){pushUndo();dirty=true;}c.t=ta.value;scheduleSave();draw();};ta.onchange=()=>{dirty=false;};ta.onfocus=()=>{S.subSel=c.id;};
+    list.appendChild(d);});
+  list.scrollTop=sc0;
+  b1.onclick=()=>{let c;subEdit(()=>{const nx=S.subs.filter(x=>x.s>S.t+.05).sort((a,b)=>a.s-b.s)[0],e=Math.min(S.t+2.5,nx?nx.s:1e9);c=addCue(S.t,Math.max(S.t+.5,e),'');S.subSel=c.id;},true);
+    const ta=$('#subPane').querySelectorAll('.cue textarea')[S.subs.indexOf(c)];if(ta)ta.focus();};
+  b2.onclick=pasteCaptions;b4.onclick=exportSrt;
+  b3.onclick=()=>{const f=mk('input');f.type='file';f.accept='.srt,.vtt,text/plain';f.onchange=async()=>{const file=f.files[0];if(!file)return;
+    const cues=parseSrt(await file.text());if(!cues.length){toast(L('Nie znaleziono napisów w pliku','No captions found in the file'));return;}
+    subEdit(()=>{S.subs.push(...cues);},true);toast(L('Zaimportowano napisy: ','Captions imported: ')+cues.length);};f.click();};
+}
+function pasteCaptions(){const T=total();
+  modal(`<h3>${L('Wklej tekst napisów','Paste caption text')}</h3><div class="sub" style="margin-bottom:8px">${L('Każda niepusta linia stanie się osobnym napisem. Czas jest rozłożony proporcjonalnie do długości linii.','Every non-empty line becomes a caption. Timing is spread in proportion to line length.')}</div>
+    <textarea id="pTxt" rows="8" placeholder="${L('Pierwsza linia\\nDruga linia…','First line\\nSecond line…')}"></textarea>
+    <div class="row" style="grid-template-columns:120px 1fr;margin-top:8px"><label>${L('Początek (s)','Start (s)')}</label><input type="number" id="pS" step=".1" min="0"></div>
+    <div class="row" style="grid-template-columns:120px 1fr"><label>${L('Czas trwania (s)','Duration (s)')}</label><input type="number" id="pD" step=".5" min="1"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="pGo" class="pri">${L('Utwórz napisy','Create captions')}</button><button id="pX">${L('Anuluj','Cancel')}</button></div>`);
+  $('#pS').value=S.t.toFixed(1);$('#pD').value=Math.max(2,Math.round((T-S.t)*10)/10).toFixed(1);
+  $('#pX').onclick=closeModal;
+  $('#pGo').onclick=()=>{const lines=$('#pTxt').value.split(/\n/).map(x=>x.trim()).filter(Boolean),s0=Math.max(0,parseFloat($('#pS').value)||0),dur=Math.max(1,parseFloat($('#pD').value)||1);
+    if(!lines.length){closeModal();return;}const w=lines.map(l=>l.length+8),sum=w.reduce((a,b)=>a+b,0);let t=s0;
+    subEdit(()=>{lines.forEach((l,i)=>{const d=dur*w[i]/sum;addCue(t+.03,t+d-.03,l);t+=d;});},true);closeModal();toast(L('Utworzono napisów: ','Captions created: ')+lines.length);};}
+$('#tabS').onclick=()=>setTab('s');
+{const _st=setTab;setTab=function(t){_st(t);$('#tabS').classList.toggle('on',t==='s');const sp=$('#subPane');sp.style.display=t==='s'?'flex':'none';
+  if(t==='s'){$('#bhint').textContent=L('Napisy są rysowane na filmie przy eksporcie (można to wyłączyć) i zapisują się w projekcie. Eksport do .srt pozwala wgrać je na YouTube jako osobną ścieżkę. Napisy nie przesuwają się razem z klipami.','Captions are drawn onto the video at export (can be turned off) and saved with the project. Export to .srt lets you upload them to YouTube as a separate track. Captions do not move with the clips.');renderSubs();}};}
+
+/* ---------- normalizacja głośności (ITU-R BS.1770 / EBU R128, 48 kHz) ---------- */
+const KS1B=[1.53512485958697,-2.69169618940638,1.19839281085285],KS1A=[-1.69065929318241,0.73248077421585],KS2A=[-1.99004745483398,0.99007225036621];
+function measureLoud(chs,sr){const step=Math.round(sr/10),n=chs[0].length,nseg=Math.floor(n/step);if(nseg<1)return null;
+  const E=new Float64Array(nseg);let peak=0;
+  for(const x of chs){let p1x1=0,p1x2=0,p1y1=0,p1y2=0,p2x1=0,p2x2=0,p2y1=0,p2y2=0;
+    for(let s=0;s<nseg;s++){let acc=0;for(let i=s*step,e=i+step;i<e;i++){const v=x[i],av=v<0?-v:v;if(av>peak)peak=av;
+      const y=KS1B[0]*v+KS1B[1]*p1x1+KS1B[2]*p1x2-KS1A[0]*p1y1-KS1A[1]*p1y2;p1x2=p1x1;p1x1=v;p1y2=p1y1;p1y1=y;
+      const z=y-2*p2x1+p2x2-KS2A[0]*p2y1-KS2A[1]*p2y2;p2x2=p2x1;p2x1=y;p2y2=p2y1;p2y1=z;acc+=z*z;}E[s]+=acc;}}
+  const Z=[];if(nseg<4){Z.push(E.reduce((a,b)=>a+b,0)/(nseg*step));}else for(let j=0;j+3<nseg;j++)Z.push((E[j]+E[j+1]+E[j+2]+E[j+3])/(4*step));
+  const LU=z=>-.691+10*Math.log10(z),abs=Z.filter(z=>z>0&&LU(z)>-70);if(!abs.length)return null;
+  const rel=LU(abs.reduce((a,b)=>a+b,0)/abs.length)-10,g=abs.filter(z=>LU(z)>rel);if(!g.length)return null;
+  return{lufs:LU(g.reduce((a,b)=>a+b,0)/g.length),peak};}
+function limitMix(chs,ceil,sr){const n=chs[0].length,la=Math.round(sr*.005);let need=false;
+  for(const x of chs){for(let i=0;i<n;i++){const v=x[i];if(v>ceil||v<-ceil){need=true;break;}}if(need)break;}if(!need)return;
+  const g=new Float32Array(n);for(let i=0;i<n;i++){let p=0;for(const x of chs){const v=x[i]<0?-x[i]:x[i];if(v>p)p=v;}g[i]=p>ceil?ceil/p:1;}
+  const m=new Float32Array(n),cap=la+2,dq=new Int32Array(cap);let h=0,t=0;
+  for(let i=n-1;i>=0;i--){while(t>h&&g[dq[(t-1)%cap]]>=g[i])t--;dq[(t++)%cap]=i;while(dq[h%cap]>i+la)h++;m[i]=g[dq[h%cap]];}
+  let sum=la;for(let i=0;i<n;i++){sum+=m[i]-(i-la>=0?m[i-la]:1);const gain=sum/la;for(const x of chs)x[i]*=gain;}}
+function normalizeMix(mix,target){const sr=mix.sampleRate,chs=[];for(let i=0;i<mix.numberOfChannels;i++)chs.push(mix.getChannelData(i));
+  const m=measureLoud(chs,sr);if(!m)return L('Głośność: brak dźwięku do znormalizowania.','Loudness: nothing to normalize (silent mix).');
+  const want=Math.pow(10,(target-m.lufs)/20),g=Math.min(want,Math.pow(10,18/20)),capped=want>g;
+  if(Math.abs(g-1)>.003)for(const x of chs)for(let i=0;i<x.length;i++)x[i]*=g;
+  limitMix(chs,.84,sr);const a=measureLoud(chs,sr);let pk=0;for(const x of chs)for(let i=0;i<x.length;i++){const v=x[i]<0?-x[i]:x[i];if(v>pk)pk=v;}
+  const f=v=>v.toFixed(1),after=a?a.lufs:m.lufs,db=pk>0?20*Math.log10(pk):-99;
+  return L(`Głośność: ${f(m.lufs)} → ${f(after)} LUFS (cel ${target}), szczyt ${f(db)} dBFS.`,`Loudness: ${f(m.lufs)} → ${f(after)} LUFS (target ${target}), peak ${f(db)} dBFS.`)+(after<target-1?(capped?L(' Cel nieosiągnięty: wzmocnienie ograniczono do +18 dB (nagranie jest bardzo ciche).',' Target not reached: gain is limited to +18 dB (the recording is very quiet).'):L(' Cel nieosiągnięty bez zniekształceń – dźwięk ma duże szczyty.',' Target not reached without distortion – the audio has large peaks.')):'');}
 
 /* ---------- przełącznik języka ---------- */
 document.querySelectorAll('#langSw button').forEach(b=>{

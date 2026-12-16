@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.10.0] — 2026-12-16
+
+### Added / Dodano
+- EN: **Captions** tab in the left panel: add at the playhead, paste text (timing spread by line length), import/export `.srt`, edit timing, size/position/background. Captions are burned into the picture on export (optional), saved in the project and `.cutline` files, and undoable.
+- PL: Zakładka **Napisy**: dodawanie w miejscu głowicy, wklejanie tekstu (czas rozłożony wg długości linii), import/eksport `.srt`, edycja czasów, rozmiar/pozycja/tło. Napisy są wypalane w obrazie przy eksporcie (opcjonalnie), zapisują się w projekcie i plikach `.cutline` oraz działają z cofaniem.
+- EN: **Loudness normalization** on MP4 export (ITU-R BS.1770 / EBU R128): YouTube −14 LUFS, −16 LUFS, TV −23 LUFS, with a true measuring button and a peak limiter. Verified externally with ffmpeg (−16.0 LUFS target gave −16.0 LUFS). Gain is limited to +18 dB.
+- PL: **Normalizacja głośności** przy eksporcie MP4 (ITU-R BS.1770 / EBU R128): YouTube −14 LUFS, −16 LUFS, TV −23 LUFS, z przyciskiem pomiaru i limiterem szczytów. Sprawdzone zewnętrznie ffmpegiem (cel −16 LUFS dał −16,0 LUFS). Wzmocnienie ograniczone do +18 dB.
+
 ## [0.9.0] — 2026-12-16
 
 ### Changed / Zmieniono
