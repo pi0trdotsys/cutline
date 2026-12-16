@@ -2,6 +2,16 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.9.0] — 2026-12-16
+
+### Changed / Zmieniono
+- EN: MP4 export decodes the source video sequentially (mp4box.js + WebCodecs `VideoDecoder`) instead of seeking for every frame. In a test, 200 s of 1080p footage exported in 113 s (previously over an hour). Other formats (WebM, unsupported codecs) fall back to the slower seek path automatically. Rotated phone footage is handled.
+- PL: Eksport MP4 dekoduje film źródłowy po kolei (mp4box.js + WebCodecs `VideoDecoder`) zamiast przeskakiwać po każdej klatce. W teście 200 s materiału 1080p wyeksportowało się w 113 s (wcześniej ponad godzina). Inne formaty (WebM, nieobsługiwane kodeki) przełączają się same na wolniejszą ścieżkę. Obsługiwane są obrócone nagrania z telefonów.
+
+### Fixed / Naprawiono
+- EN: Export no longer repeats the wrong source frame on every third output frame (both the fast and the fallback path are now frame-exact in tests).
+- PL: Eksport nie powtarza już błędnej klatki źródła co trzecią klatkę wyjściową (obie ścieżki są w testach dokładne co do klatki).
+
 ## [0.8.0] — 2026-12-16
 
 ### Added / Dodano
@@ -12,10 +22,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](ht
 ### Fixed / Naprawiono
 - EN: Importing several files at once (file picker or drag and drop) imported only the first one.
 - PL: Import kilku plików naraz (okno wyboru lub przeciągnięcie) wczytywał tylko pierwszy.
-
-### Known limits / Znane ograniczenia
-- EN: Export seeks the source video for every frame; on long-GOP 1080p footage this ran at about 3 fps in a test (10 min of video would take over an hour). Faster sequential decoding is planned.
-- PL: Eksport przeskakuje po klatkach źródła; przy długich materiałach 1080p w teście dawało to ok. 3 kl./s (10 min filmu to ponad godzina). Szybsze dekodowanie sekwencyjne jest w planach.
 
 ## [0.7.0] — 2026-12-12
 

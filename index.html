@@ -619,7 +619,7 @@ function paintClip(cx,c,t,o){
   if(m.type==='gen'){cx.translate(-W/2,-H/2);drawGen(cx,m.kind,c,lt,W,H);}
   else{let src,sw,sh;
     if(m.type==='image'){src=m.img;sw=m.w;sh=m.h;}
-    else{const v=getEl(c);if(v.readyState>=2){src=v;sw=v.videoWidth;sh=v.videoHeight;}}
+    else{const ff=S.fast&&!m._nofast&&fastCur.get(c.id);if(ff){src=ff.d;sw=ff.w;sh=ff.h;}else{const v=getEl(c);if(v.readyState>=2){src=v;sw=v.videoWidth;sh=v.videoHeight;}}}
     if(src&&sw){const r=Math.min(W/sw,H/sh);cx.drawImage(src,-sw*r/2,-sh*r/2,sw*r,sh*r);}}
   cx.restore();
 }
@@ -1104,9 +1104,81 @@ async function wcSupported(){
     const a=await AudioEncoder.isConfigSupported({codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:192000});
     return !!(v.supported&&a.supported);}catch(e){return false;}}
 function loadScript(src){return new Promise((res,rej)=>{if(window.Mp4Muxer)return res();const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=()=>rej(new Error('Nie można wczytać '+src));document.head.appendChild(e);});}
+
+/* ---- szybkie dekodowanie sekwencyjne na czas eksportu: mp4box.js (indeks) + WebCodecs VideoDecoder ---- */
+const fastMap=new Map(),fastCur=new Map();
+function loadLib(src,flag){return new Promise((res,rej)=>{if(window[flag])return res();const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=()=>rej(new Error('Nie można wczytać '+src));document.head.appendChild(e);});}
+function indexMedia(m){
+  if(m._ix)return m._ix;
+  return m._ix=(async()=>{
+    if(!window.VideoDecoder||!window.EncodedVideoChunk||!m.blob||m.type!=='video')return null;
+    await loadLib('mp4box.js','MP4Box');
+    const file=m.blob,mp=MP4Box.createFile();let info=null;mp.onError=()=>{};mp.onReady=i=>{info=i;};
+    let pos=0;const CH=8<<20;
+    while(!info&&pos<file.size){const ab=await file.slice(pos,Math.min(file.size,pos+CH)).arrayBuffer();ab.fileStart=pos;const nx=mp.appendBuffer(ab);
+      if(info)break;pos=(nx!=null&&nx>pos)?nx:pos+ab.byteLength;}
+    if(!info||!info.videoTracks||!info.videoTracks.length)return null;
+    const tr=info.videoTracks[0],trak=mp.getTrackById(tr.id),ent=trak.mdia.minf.stbl.stsd.entries[0],box=ent.avcC||ent.hvcC||ent.vpcC||ent.av1C;
+    let desc;if(box){const ds=new DataStream(undefined,0,DataStream.BIG_ENDIAN);box.write(ds);desc=new Uint8Array(ds.buffer,8);}
+    else if(/^(avc|hvc|hev)/.test(tr.codec))return null;
+    const mx=tr.matrix||[65536,0,0,0,65536,0,0,0,1073741824],rot=((Math.round(Math.atan2(mx[1],mx[0])*180/Math.PI)%360)+360)%360;
+    if(rot%90)return null;
+    const cfg={codec:tr.codec,codedWidth:tr.video.width,codedHeight:tr.video.height};if(desc)cfg.description=desc;
+    const sup=await VideoDecoder.isConfigSupported(cfg);if(!sup.supported)return null;
+    const smp=mp.getTrackSamplesInfo(tr.id);if(!smp||!smp.length)return null;
+    const ix={file,cfg,smp:smp.map(x=>({off:x.offset,size:x.size,cts:x.cts,dur:x.duration,key:x.is_sync})),ts:tr.timescale||smp[0].timescale,w:tr.video.width,h:tr.video.height,rot};
+    ix.order=ix.smp.map((_,i)=>i).sort((a,b)=>ix.smp[a].cts-ix.smp[b].cts);ix.minCts=ix.smp[ix.order[0]].cts;
+    return ix;
+  })().catch(e=>{console.warn('index',e);return null;});
+}
+class FastSrc{
+  constructor(ix){this.ix=ix;this.q=[];this.next=0;this.maxFed=-1;this.dec=null;this.wk=null;this.err=null;this.ended=false;this.rc=null;}
+  open(){this.dec=new VideoDecoder({output:f=>{this.q.push(f);this.wake();},error:e=>{this.err=e;this.wake();}});this.dec.configure(this.ix.cfg);}
+  wake(){const w=this.wk;if(w){this.wk=null;w();}}
+  pause(ms){return new Promise(r=>{const to=setTimeout(()=>{this.wk=null;r();},ms);this.wk=()=>{clearTimeout(to);r();};});}
+  clearQ(){this.q.forEach(f=>{try{f.close();}catch(e){}});this.q=[];}
+  reset(target){const ix=this.ix,o=ix.order;let lo=0,hi=o.length-1,k=0;
+    while(lo<=hi){const mid=(lo+hi)>>1;if(ix.smp[o[mid]].cts<=target){k=mid;lo=mid+1;}else hi=mid-1;}
+    let d=o[k];while(d>0&&!ix.smp[d].key)d--;
+    this.clearQ();if(this.dec){try{this.dec.reset();}catch(e){}try{this.dec.close();}catch(e){}}this.dec=null;this.open();
+    this.next=d;this.maxFed=ix.smp[d].cts;this.ended=false;}
+  async feed(){const ix=this.ix,sm=ix.smp,n=Math.min(6,sm.length-this.next);
+    if(n<=0){if(!this.ended){try{await this.dec.flush();}catch(e){}this.ended=true;}return;}
+    while(this.dec.decodeQueueSize>10&&!this.err)await this.pause(20);
+    const a=this.next,b=a+n;let lo=1e18,hi=0;for(let i=a;i<b;i++){lo=Math.min(lo,sm[i].off);hi=Math.max(hi,sm[i].off+sm[i].size);}
+    let buf=null;if(hi-lo<=(12<<20))buf=await ix.file.slice(lo,hi).arrayBuffer();
+    for(let i=a;i<b;i++){const x=sm[i],data=buf?new Uint8Array(buf,x.off-lo,x.size):new Uint8Array(await ix.file.slice(x.off,x.off+x.size).arrayBuffer());
+      this.dec.decode(new EncodedVideoChunk({type:x.key?'key':'delta',timestamp:Math.round(x.cts*1e6/ix.ts),duration:Math.round(x.dur*1e6/ix.ts),data}));
+      if(x.cts>this.maxFed)this.maxFed=x.cts;}
+    this.next=b;await this.pause(15);}
+  async frameAt(t){const ix=this.ix,target=t*ix.ts+ix.minCts,us=Math.round(target*1e6/ix.ts),fr=1e6/30;
+    if(!this.dec||(this.q.length&&us<this.q[0].timestamp-fr)||(this.maxFed>=0&&target>this.maxFed+2*ix.ts))this.reset(target);
+    for(let guard=0;guard<4000;guard++){
+      if(this.err)throw this.err;
+      const q=this.q;while(q.length>=2&&q[1].timestamp<=us){q.shift().close();}
+      if(q.length&&q[0].timestamp<=us&&(q.length>=2||this.ended))break;
+      if(q.length&&q[0].timestamp>us)break;
+      if(this.ended&&q.length)break;
+      if(this.ended&&!q.length)throw new Error('no frames');
+      await this.feed();}
+    const f=this.q[0];if(!f)throw new Error('timeout');this.lastTs=f.timestamp;
+    const w=f.displayWidth,h=f.displayHeight,r=ix.rot;if(!r)return{d:f,w,h};
+    const sw=r%180?h:w,sh=r%180?w:h;if(!this.rc)this.rc=document.createElement('canvas');const c=this.rc;if(c.width!==sw||c.height!==sh){c.width=sw;c.height=sh;}
+    const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,sw,sh);
+    if(r===90)x.setTransform(0,1,-1,0,h,0);else if(r===180)x.setTransform(-1,0,0,-1,w,h);else x.setTransform(0,-1,1,0,0,w);
+    x.drawImage(f,0,0);x.setTransform(1,0,0,1,0,0);return{d:c,w:sw,h:sh};}
+  close(){this.clearQ();if(this.dec){try{this.dec.close();}catch(e){}}this.dec=null;}
+}
+async function fastFrame(c,m,t){
+  if(m._nofast)return false;
+  try{let fs=fastMap.get(c.id);if(!fs){const ix=await indexMedia(m);if(!ix){m._nofast=1;return false;}fs=new FastSrc(ix);fastMap.set(c.id,fs);}
+    fastCur.set(c.id,await fs.frameAt(srcTime(c,t)));return true;}
+  catch(e){console.warn('fast decode off',e);m._nofast=1;const fs=fastMap.get(c.id);if(fs){fs.close();fastMap.delete(c.id);}fastCur.delete(c.id);return false;}
+}
+function fastClose(){fastMap.forEach(f=>f.close());fastMap.clear();fastCur.clear();S.fast=false;}
 async function seekAllTo(t){
   const ps=[];
-  for(const l of layersAt(t)){const m=M(l.c.mediaId);if(!m||m.type!=='video')continue;const v=getEl(l.c),tg=srcTime(l.c,t);if(!v.paused)v.pause();
+  for(const l of layersAt(t)){const m=M(l.c.mediaId);if(!m||m.type!=='video')continue;if(S.fast&&await fastFrame(l.c,m,t))continue;const v=getEl(l.c),tg=srcTime(l.c,t)+.004;if(!v.paused)v.pause();
     if(v.readyState<1||Math.abs(v.currentTime-tg)>1e-3)ps.push(new Promise(res=>{let d=false;const f=()=>{if(d)return;d=true;v.removeEventListener('seeked',f);res();};v.addEventListener('seeked',f);setTimeout(f,3000);v.currentTime=tg;}));
     else if(v.readyState<2)ps.push(new Promise(res=>{v.addEventListener('loadeddata',()=>res(),{once:true});setTimeout(res,3000);}));}
   await Promise.all(ps);}
@@ -1145,7 +1217,7 @@ async function exportMp4(bps){
     venc=new VideoEncoder({output:(c,m)=>muxer.addVideoChunk(c,m),error:e=>{err=e;}});
     venc.configure({codec:avcCodec(),width:W,height:H,bitrate:bps,framerate:FPS,avc:{format:'avc'}});
     const N=Math.max(1,Math.round(T*FPS));
-    const tStart=performance.now();
+    const tStart=performance.now();S.fast=true;
     for(let i=0;i<N;i++){
       if(cancel)throw new Error('cancel');if(err)throw err;
       const t=Math.min(i/FPS,T-1e-3);await seekAllTo(t);S.t=t;draw();
@@ -1168,9 +1240,9 @@ async function exportMp4(bps){
     await aenc.flush();if(err)throw err;
     muxer.finalize();
     const blob=new Blob([muxer.target.buffer],{type:'video/mp4'});
-    S.exporting=false;seek(keepT);showResult(blob);
+    S.exporting=false;fastClose();seek(keepT);showResult(blob);
   }catch(e){
-    S.exporting=false;seek(keepT);
+    S.exporting=false;fastClose();seek(keepT);
     try{if(venc&&venc.state!=='closed')venc.close();}catch(x){}try{if(aenc&&aenc.state!=='closed')aenc.close();}catch(x){}
     closeModal();if(e&&e.message==='cancel')toast('Eksport anulowany');else toast('Eksport MP4 nie powiódł się: '+((e&&e.message)||e));
   }
