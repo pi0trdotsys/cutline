@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.11.0] — 2026-12-16
+
+### Added / Dodano
+- EN: **4K export**: new project formats 4K UHD at 30 and 60 fps and 1440p at 30 fps (pick in the viewer header); H.264 level chosen automatically. Tested: 3840x2160 at 30 and 60 fps exports with correct size and frame count. Needs a browser whose hardware or software H.264 encoder supports 4K; otherwise the export falls back to the slower WebM path.
+- PL: **Eksport 4K**: nowe formaty projektu 4K UHD w 30 i 60 kl./s oraz 1440p w 30 kl./s (wybór w nagłówku podglądu); poziom H.264 dobierany automatycznie. Przetestowano: 3840x2160 w 30 i 60 kl./s eksportuje się z poprawnym rozmiarem i liczbą klatek. Wymaga przeglądarki, której enkoder H.264 obsługuje 4K; w przeciwnym razie eksport przechodzi na wolniejszą ścieżkę WebM.
+
 ## [0.10.0] — 2026-12-16
 
 ### Added / Dodano

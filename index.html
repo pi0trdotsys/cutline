@@ -499,7 +499,7 @@ const ico=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let W=1280,H=720,FPS=30;
-const FORMATS=[[1920,1080,30,'1080p · 30'],[1920,1080,60,'1080p · 60'],[1280,720,30,'720p · 30'],[1280,720,60,'720p · 60'],[1080,1920,30,'1080×1920 (9:16) · 30'],[1080,1080,30,'1080×1080 (1:1) · 30']],DEFFMT=[1920,1080,30];
+const FORMATS=[[3840,2160,30,'4K UHD · 30'],[3840,2160,60,'4K UHD · 60'],[2560,1440,30,'1440p · 30'],[1920,1080,30,'1080p · 30'],[1920,1080,60,'1080p · 60'],[1280,720,30,'720p · 30'],[1280,720,60,'720p · 60'],[1080,1920,30,'1080×1920 (9:16) · 30'],[1080,1080,30,'1080×1080 (1:1) · 30']],DEFFMT=[1920,1080,30];
 let _id=1;const id=()=>'i'+(_id++);
 const S={clips:[],markers:[],sel:new Set(),selTrans:null,selMedia:null,t:0,playing:false,rate:1,pps:90,tool:'select',snap:true,exporting:false,pid:null,name:tr('Projekt'),tracks:defTracks()};
 const media=[];
@@ -1122,7 +1122,7 @@ async function startExport(){
   $('#xClose').onclick=closeModal;$('#xGo').onclick=()=>{const f=$('#xFmt').value,b=+$('#xQ').value*1e6;f==='mp4wc'?exportMp4(b,$('#xLuf').value):doExport(f,b);};
 }
 /* ---- szybki eksport MP4: WebCodecs (H.264 + AAC) + mp4-muxer ---- */
-const avcCodec=()=>W*H*FPS>63e6?'avc1.64002a':'avc1.640028';
+const avcCodec=()=>{const fm=Math.ceil(W/16)*Math.ceil(H/16),mb=fm*FPS;return mb>983040?'avc1.640034':fm>22080||mb>589824?'avc1.640033':fm>8192?'avc1.640032':mb>245760?'avc1.64002a':'avc1.640028';};
 async function wcSupported(){
   try{if(!window.VideoEncoder||!window.AudioEncoder||!window.VideoFrame||!window.AudioData||!window.OfflineAudioContext)return false;
     const v=await VideoEncoder.isConfigSupported({codec:avcCodec(),width:W,height:H,bitrate:6e6,framerate:FPS,avc:{format:'avc'}});
