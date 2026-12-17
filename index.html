@@ -1111,11 +1111,11 @@ async function startExport(){
     ${(mp4||wc)?'':'<div class="sub">Ta przeglądarka nie zapisuje MP4 bezpośrednio (potrzebny Chrome/Edge 126+, Safari lub nowszy Chrome na Androidzie). Użyj WebM albo otwórz Cutline w nowszej przeglądarce.</div>'}
     <div class="sub" id="xNote" style="margin-top:8px"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button id="xGo" class="pri">Eksportuj</button><button id="xClose">Anuluj</button></div>`);
-  const sz=()=>{const lng=T>120?L(' Długie materiały w wysokiej rozdzielczości mogą się eksportować wielokrotnie dłużej niż trwa film (wolne przeskakiwanie po klatkach źródła); w trakcie widać szacowany czas.',' Long high-resolution footage can take many times longer than the video itself to export (slow frame seeking in the source); an estimate is shown while it runs.'):'';const mb=T*(+$('#xQ').value+.19)/8;return lng+(mb>1400?L(' Uwaga: plik będzie duży (ok. '+(mb/1000).toFixed(1)+' GB) i powstaje w pamięci – przy bardzo długich filmach wybierz niższą jakość.',' Warning: the file will be large (about '+(mb/1000).toFixed(1)+' GB) and is built in memory – for very long videos pick a lower quality.'):'');};
+  const sz=()=>{const lng=T>120?L(' Długie materiały w wysokiej rozdzielczości mogą się eksportować wielokrotnie dłużej niż trwa film (wolne przeskakiwanie po klatkach źródła); w trakcie widać szacowany czas.',' Long high-resolution footage can take many times longer than the video itself to export (slow frame seeking in the source); an estimate is shown while it runs.'):'';const mb=T*(+$('#xQ').value+.19)/8;return lng+(mb>1400&&!(window.showSaveFilePicker&&!navigator.webdriver)?L(' Uwaga: plik będzie duży (ok. '+(mb/1000).toFixed(1)+' GB) i powstaje w pamięci – przy bardzo długich filmach wybierz niższą jakość.',' Warning: the file will be large (about '+(mb/1000).toFixed(1)+' GB) and is built in memory – for very long videos pick a lower quality.'):'');};
   const note=()=>{$('#xNote').textContent=sz()+' '+$('#xFmt').value==='mp4wc'?`Film (${tc(T)}) jest kodowany klatka po klatce, szybciej niż w czasie rzeczywistym. Karta nie musi być na wierzchu.`:`Film (${tc(T)}) jest nagrywany w czasie rzeczywistym – pozostaw kartę widoczną do końca.`;};
   $('#xFmt').onchange=()=>{note();$('#xLRow').style.display=$('#xFmt').value==='mp4wc'?'':'none';};$('#xQ').onchange=note;note();$('#xLRow').style.display=$('#xFmt').value==='mp4wc'?'':'none';
   $('#xMeas').onclick=async()=>{const b=$('#xMeas');b.disabled=true;b.textContent=L('Mierzenie…','Measuring…');
-    try{pause();const mix=await renderMixdown(T),m=measureLoud([mix.getChannelData(0),mix.getChannelData(1)],mix.sampleRate);
+    try{pause();const lm=new LoudMeter(MIXSR);await eachMix(T,async buf=>{lm.push([buf.getChannelData(0),buf.getChannelData(1)]);});const m=lm.result();
       $('#xLoud').textContent=m?L(`Zmierzono: ${m.lufs.toFixed(1)} LUFS, szczyt ${(20*Math.log10(m.peak)).toFixed(1)} dBFS.`,`Measured: ${m.lufs.toFixed(1)} LUFS, peak ${(20*Math.log10(m.peak)).toFixed(1)} dBFS.`):L('Brak dźwięku w projekcie.','No audio in the project.');}
     catch(e){$('#xLoud').textContent=L('Nie udało się zmierzyć głośności.','Could not measure loudness.');}
     b.disabled=false;b.textContent=L('Zmierz','Measure');};
@@ -1215,33 +1215,73 @@ function audEnv(c,t,pr){
   }else if(t<c.start||t>=c.start+c.len)return 0;
   const inside=t>=c.start&&t<c.start+c.len;
   return Math.min(1,V(c,'volume',t)*(inside?fadeF(c,t-c.start):1)*trackGain(c)*f);}
-async function renderMixdown(T){
-  const SR=48000,oc=new OfflineAudioContext(2,Math.max(1,Math.ceil(T*SR)),SR),pr=prim(),cache=new Map();
+const MIXSR=48000;
+function newMixCache(){return{ctx:new OfflineAudioContext(2,1,MIXSR),map:new Map()};}
+async function renderWin(ws,len,cache){
+  const SR=MIXSR,oc=new OfflineAudioContext(2,Math.max(1,len),SR),we=ws+len/SR,pr=prim();cache=cache||newMixCache();
   for(const c of S.clips){const m=M(c.mediaId);if(!m||m.missing||!isAV(m)||!m.blob)continue;
-    let buf=cache.get(m.id);if(buf===undefined){try{buf=await oc.decodeAudioData(await m.blob.arrayBuffer());}catch(e){buf=null;}cache.set(m.id,buf);}
-    if(!buf)continue;
     let pre=0,post=0;
     if(c.lane===0){const prev=pr[c.order-1],next=pr[c.order+1];if(c.trans&&prev)pre=trD(c,prev)/2;if(next&&next.trans)post=trD(next,c)/2;}
+    if(c.start-pre>=we||c.start+c.len+post<=ws)continue;
+    let buf=cache.map.get(m.id);if(buf===undefined){try{buf=await cache.ctx.decodeAudioData(await m.blob.arrayBuffer());}catch(e){buf=null;}cache.map.set(m.id,buf);}
+    if(!buf)continue;
     let s0=c.start-pre,o0=c.in-pre*c.speed;if(o0<0){s0+=-o0/c.speed;o0=0;}if(s0<0){o0+=-s0*c.speed;s0=0;}
     const srcDur=Math.min((c.start+c.len+post-s0)*c.speed,buf.duration-o0);if(srcDur<=.01)continue;
-    const tDur=srcDur/c.speed,src=oc.createBufferSource(),g=oc.createGain();src.buffer=buf;src.playbackRate.value=c.speed;src.connect(g);g.connect(oc.destination);
-    const n=Math.max(2,Math.ceil(tDur*100)),cu=new Float32Array(n);for(let k=0;k<n;k++)cu[k]=Math.max(0,audEnv(c,s0+tDur*k/(n-1),pr));
-    g.gain.setValueCurveAtTime(cu,s0,tDur);src.start(s0,o0,srcDur);}
+    const tDur=srcDur/c.speed,a=Math.max(s0,ws),b=Math.min(s0+tDur,we);if(b-a<=.002)continue;
+    const src=oc.createBufferSource(),g=oc.createGain();src.buffer=buf;src.playbackRate.value=c.speed;src.connect(g);g.connect(oc.destination);
+    const n=Math.max(2,Math.ceil((b-a)*100)),cu=new Float32Array(n);for(let k=0;k<n;k++)cu[k]=Math.max(0,audEnv(c,a+(b-a)*k/(n-1),pr));
+    g.gain.setValueCurveAtTime(cu,a-ws,b-a);src.start(a-ws,o0+(a-s0)*c.speed,(b-a)*c.speed);}
   return oc.startRendering();}
-async function exportMp4(bps,luf){
-  const T=total();if(!T){toast('Oś czasu jest pusta');return;}
-  pause();S.exporting=true;S.rate=1;let cancel=false;const keepT=S.t;
+async function renderMixdown(T){return renderWin(0,Math.max(1,Math.ceil(T*MIXSR)),null);}
+/* miksowanie kawałkami po 30 s (z 10 ms zapasu po bokach dla limitera) – pamięć nie rośnie z długością filmu */
+const MIXCH=30,MIXPAD=480;
+async function eachMix(T,fn,cache){cache=cache||newMixCache();const total=Math.ceil(T*MIXSR);
+  for(let s0=0;s0<total;s0+=MIXCH*MIXSR){const n=Math.min(MIXCH*MIXSR,total-s0),t0=s0/MIXSR;
+    for(const id of [...cache.map.keys()]){if(!S.clips.some(c=>c.mediaId===id&&c.start+c.len+3>t0))cache.map.delete(id);}
+    const buf=await renderWin((s0-MIXPAD)/MIXSR,n+2*MIXPAD,cache);
+    await fn(buf,s0,n,MIXPAD);}
+  cache.map.clear();}
+async function exportMp4(bps,luf,opts){
+  opts=opts||{};const T=total();if(!T){toast('Oś czasu jest pusta');return;}
+  pause();
+  let fh=opts.handle||null;
+  if(!fh&&window.showSaveFilePicker&&!navigator.webdriver&&!opts.memory){
+    try{fh=await showSaveFilePicker({suggestedName:fileSafe(S.name)+'.mp4',types:[{description:'MP4',accept:{'video/mp4':['.mp4']}}]});}
+    catch(e){if(e&&e.name==='AbortError')return;fh=null;}}
+  S.exporting=true;S.rate=1;let cancel=false;const keepT=S.t;
   modal(`<h3>Eksportowanie MP4…</h3><div class="sub" id="xSt">Przygotowanie…</div><div class="bar"><i id="pbar"></i></div><div style="text-align:right"><button id="xCancel">Anuluj</button></div>`);
   $('#xCancel').onclick=()=>{cancel=true;};
   const st=(txt,p)=>{const e=$('#xSt');if(e)e.textContent=txt;const b=$('#pbar');if(b&&p!=null)b.style.width=(p*100)+'%';};
   const tick=()=>new Promise(r=>setTimeout(r,0));
-  let venc=null,aenc=null,err=null;
+  let venc=null,aenc=null,err=null,wr=null;
   try{
     await loadScript('mp4-muxer.js');
-    const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},audio:{codec:'aac',sampleRate:48000,numberOfChannels:2},fastStart:'in-memory'});
+    let target,ff;
+    if(fh){try{wr=await fh.createWritable();target=new Mp4Muxer.FileSystemWritableFileStreamTarget(wr);ff=false;}catch(e){fh=null;wr=null;}}
+    if(!fh){target=new Mp4Muxer.ArrayBufferTarget();ff='in-memory';}
+    const muxer=new Mp4Muxer.Muxer({target,video:{codec:'avc',width:W,height:H},audio:{codec:'aac',sampleRate:48000,numberOfChannels:2},fastStart:ff});
     venc=new VideoEncoder({output:(c,m)=>muxer.addVideoChunk(c,m),error:e=>{err=e;}});
     venc.configure({codec:avcCodec(),width:W,height:H,bitrate:bps,framerate:FPS,avc:{format:'avc'}});
-    const N=Math.max(1,Math.round(T*FPS));
+    aenc=new AudioEncoder({output:(c,m)=>muxer.addAudioChunk(c,m),error:e=>{err=e;}});
+    aenc.configure({codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:192000});
+    /* przebieg 1: pomiar głośności (kawałkami) */
+    let gain=1,capped=false,before=null;const outM=luf?new LoudMeter(MIXSR):null;
+    if(luf){st(L('Pomiar głośności…','Measuring loudness…'),0);await tick();
+      const lm=new LoudMeter(MIXSR);await eachMix(T,async buf=>{if(cancel)throw new Error('cancel');lm.push([buf.getChannelData(0),buf.getChannelData(1)]);await tick();});
+      before=lm.result();if(before){const r=loudGain(before.lufs,+luf);gain=r.g;capped=r.capped;}}
+    const cache=newMixCache();let aPos=0;
+    const audioChunk=async()=>{ // koduje kolejne 30 s dźwięku
+      const s0=aPos,total=Math.ceil(T*MIXSR);if(s0>=total)return;const n=Math.min(MIXCH*MIXSR,total-s0);
+      for(const id of [...cache.map.keys()]){if(!S.clips.some(c=>c.mediaId===id&&c.start+c.len+3>s0/MIXSR))cache.map.delete(id);}
+      const buf=await renderWin((s0-MIXPAD)/MIXSR,n+2*MIXPAD,cache),chs=[buf.getChannelData(0),buf.getChannelData(buf.numberOfChannels>1?1:0)];
+      if(luf){if(Math.abs(gain-1)>.003)for(const x of chs)for(let i=0;i<x.length;i++)x[i]*=gain;limitMix(chs,.84,MIXSR);}
+      const CH=4800;
+      for(let o=0;o<n;o+=CH){const k=Math.min(CH,n-o),d=new Float32Array(k*2);d.set(chs[0].subarray(MIXPAD+o,MIXPAD+o+k),0);d.set(chs[1].subarray(MIXPAD+o,MIXPAD+o+k),k);
+        if(outM)outM.push([d.subarray(0,k),d.subarray(k)]);
+        const ad=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:k,numberOfChannels:2,timestamp:Math.round((s0+o)*1e6/48000),data:d});aenc.encode(ad);ad.close();
+        while(aenc.encodeQueueSize>16)await tick();}
+      aPos+=n;};
+    const N=Math.max(1,Math.round(T*FPS)),per=MIXCH*FPS;
     const tStart=performance.now();S.fast=true;
     for(let i=0;i<N;i++){
       if(cancel)throw new Error('cancel');if(err)throw err;
@@ -1249,27 +1289,22 @@ async function exportMp4(bps,luf){
       const fr=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});
       venc.encode(fr,{keyFrame:i%(FPS*2)===0});fr.close();
       while(venc.encodeQueueSize>6){await tick();}
-      if(i%3===0){const el=(performance.now()-tStart)/1000,eta=i>8?el/(i+1)*(N-i-1):0,em=eta>=90?Math.round(eta/60)+' min':Math.round(eta)+' s';st(`Obraz: klatka ${i+1} z ${N}`+(i>8?L(' · pozostało ok. ',' · about ')+em+L('',' left'):''),.85*i/N);await tick();}
+      if(i%3===0){const el=(performance.now()-tStart)/1000,eta=i>8?el/(i+1)*(N-i-1):0,em=eta>=90?Math.round(eta/60)+' min':Math.round(eta)+' s';st(`Obraz: klatka ${i+1} z ${N}`+(i>8?L(' · pozostało ok. ',' · about ')+em+L('',' left'):''),.97*i/N);await tick();}
+      if((i+1)%per===0||i===N-1){await audioChunk();}
     }
-    await venc.flush();if(err)throw err;
-    st('Miksowanie dźwięku…',.87);await tick();
-    const mix=await renderMixdown(T);
-    if(luf){st(L('Normalizacja głośności…','Normalizing loudness…'),.9);await tick();S.expNote=normalizeMix(mix,+luf);}
-    if(cancel)throw new Error('cancel');
-    st('Kodowanie dźwięku…',.93);await tick();
-    aenc=new AudioEncoder({output:(c,m)=>muxer.addAudioChunk(c,m),error:e=>{err=e;}});
-    aenc.configure({codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:192000});
-    const chL=mix.getChannelData(0),R=mix.getChannelData(mix.numberOfChannels>1?1:0),CH=4800;
-    for(let o=0;o<mix.length;o+=CH){const k=Math.min(CH,mix.length-o),d=new Float32Array(k*2);d.set(chL.subarray(o,o+k),0);d.set(R.subarray(o,o+k),k);
-      const ad=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:k,numberOfChannels:2,timestamp:Math.round(o*1e6/48000),data:d});aenc.encode(ad);ad.close();
-      while(aenc.encodeQueueSize>16)await tick();}
-    await aenc.flush();if(err)throw err;
+    while(aPos<Math.ceil(T*MIXSR))await audioChunk();
+    st('Kończenie pliku…',.98);await tick();
+    await venc.flush();await aenc.flush();if(err)throw err;
+    if(luf){const a=outM.result();S.expNote=before?loudNote(before.lufs,a?a.lufs:before.lufs,outM.peak,+luf,capped):L('Głośność: brak dźwięku do znormalizowania.','Loudness: nothing to normalize (silent mix).');}
     muxer.finalize();
-    const blob=new Blob([muxer.target.buffer],{type:'video/mp4'});
-    S.exporting=false;fastClose();seek(keepT);showResult(blob);
+    let blob,saved=null;
+    if(wr){await wr.close();wr=null;blob=await fh.getFile();saved=fh.name;}
+    else blob=new Blob([muxer.target.buffer],{type:'video/mp4'});
+    S.exporting=false;fastClose();seek(keepT);showResult(blob,saved);
   }catch(e){
     S.exporting=false;fastClose();seek(keepT);
     try{if(venc&&venc.state!=='closed')venc.close();}catch(x){}try{if(aenc&&aenc.state!=='closed')aenc.close();}catch(x){}
+    try{if(wr)await wr.abort();}catch(x){}
     closeModal();if(e&&e.message==='cancel')toast('Eksport anulowany');else toast('Eksport MP4 nie powiódł się: '+((e&&e.message)||e));
   }
 }
@@ -1292,11 +1327,11 @@ async function doExport(fmt,bps){
 }
 function updProgress(){const b=$('#pbar');if(b)b.style.width=(S.t/Math.max(.01,total())*100)+'%';}
 function finishExport(){S.exporting=false;setTimeout(()=>{try{rec.stop();}catch(e){}},400);}
-function showResult(blob){
-  const url=URL.createObjectURL(blob),ext=blob.type.includes('mp4')?'mp4':'webm',mb=(blob.size/1048576).toFixed(1);
+function showResult(blob,saved){
+  const url=URL.createObjectURL(blob),ext=(blob.type||'').includes('mp4')?'mp4':'webm',mb=(blob.size/1048576).toFixed(1);
   modal(`<h3>Gotowe – ${mb} MB (${ext.toUpperCase()})</h3><video src="${url}" controls playsinline></video>
-    <div class="sub" style="margin-bottom:12px">Jeśli pobieranie jest zablokowane, przytrzymaj/kliknij prawym przyciskiem wideo i wybierz „Zapisz wideo jako…”.</div>
-    <div style="display:flex;gap:8px;justify-content:flex-end"><button id="dl" class="pri">${ico('download')}Pobierz</button><button id="xClose">Zamknij</button></div>`);
+    <div class="sub" style="margin-bottom:12px">${saved?esc(L('Zapisano bezpośrednio do pliku: ','Saved directly to file: ')+saved):'Jeśli pobieranie jest zablokowane, przytrzymaj/kliknij prawym przyciskiem wideo i wybierz „Zapisz wideo jako…”.'}</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">${saved?'<button id="dl" style="display:none"></button>':`<button id="dl" class="pri">${ico('download')}Pobierz</button>`}<button id="xClose">Zamknij</button></div>`);
   $('#xClose').onclick=closeModal;
   if(S.expNote||S.subs.length){const d=mk('div','sub',(S.expNote?esc(S.expNote):''));d.style.marginBottom='10px';$('#mbox').insertBefore(d,$('#dl').parentNode);S.expNote=null;
     if(S.subs.length){const b=mk('button',null,ico('download')+L('Napisy (.srt)','Captions (.srt)'));b.onclick=exportSrt;$('#dl').parentNode.insertBefore(b,$('#dl'));}}
@@ -1599,29 +1634,33 @@ $('#tabS').onclick=()=>setTab('s');
 
 /* ---------- normalizacja głośności (ITU-R BS.1770 / EBU R128, 48 kHz) ---------- */
 const KS1B=[1.53512485958697,-2.69169618940638,1.19839281085285],KS1A=[-1.69065929318241,0.73248077421585],KS2A=[-1.99004745483398,0.99007225036621];
-function measureLoud(chs,sr){const step=Math.round(sr/10),n=chs[0].length,nseg=Math.floor(n/step);if(nseg<1)return null;
-  const E=new Float64Array(nseg);let peak=0;
-  for(const x of chs){let p1x1=0,p1x2=0,p1y1=0,p1y2=0,p2x1=0,p2x2=0,p2y1=0,p2y2=0;
-    for(let s=0;s<nseg;s++){let acc=0;for(let i=s*step,e=i+step;i<e;i++){const v=x[i],av=v<0?-v:v;if(av>peak)peak=av;
-      const y=KS1B[0]*v+KS1B[1]*p1x1+KS1B[2]*p1x2-KS1A[0]*p1y1-KS1A[1]*p1y2;p1x2=p1x1;p1x1=v;p1y2=p1y1;p1y1=y;
-      const z=y-2*p2x1+p2x2-KS2A[0]*p2y1-KS2A[1]*p2y2;p2x2=p2x1;p2x1=y;p2y2=p2y1;p2y1=z;acc+=z*z;}E[s]+=acc;}}
-  const Z=[];if(nseg<4){Z.push(E.reduce((a,b)=>a+b,0)/(nseg*step));}else for(let j=0;j+3<nseg;j++)Z.push((E[j]+E[j+1]+E[j+2]+E[j+3])/(4*step));
-  const LU=z=>-.691+10*Math.log10(z),abs=Z.filter(z=>z>0&&LU(z)>-70);if(!abs.length)return null;
-  const rel=LU(abs.reduce((a,b)=>a+b,0)/abs.length)-10,g=abs.filter(z=>LU(z)>rel);if(!g.length)return null;
-  return{lufs:LU(g.reduce((a,b)=>a+b,0)/g.length),peak};}
+class LoudMeter{
+  constructor(sr){this.sr=sr;this.step=Math.round(sr/10);this.E=[0];this.pos=0;this.peak=0;this.f=null;}
+  push(chs){const step=this.step,E=this.E,n=chs[0].length,pos=this.pos;
+    if(!this.f)this.f=chs.map(()=>[0,0,0,0,0,0,0,0]);
+    chs.forEach((x,ci)=>{const q=this.f[ci];let p1x1=q[0],p1x2=q[1],p1y1=q[2],p1y2=q[3],p2x1=q[4],p2x2=q[5],p2y1=q[6],p2y2=q[7],pk=this.peak;
+      for(let i=0;i<n;i++){const v=x[i],av=v<0?-v:v;if(av>pk)pk=av;
+        const y=KS1B[0]*v+KS1B[1]*p1x1+KS1B[2]*p1x2-KS1A[0]*p1y1-KS1A[1]*p1y2;p1x2=p1x1;p1x1=v;p1y2=p1y1;p1y1=y;
+        const z=y-2*p2x1+p2x2-KS2A[0]*p2y1-KS2A[1]*p2y2;p2x2=p2x1;p2x1=y;p2y2=p2y1;p2y1=z;
+        const sg=((pos+i)/step)|0;while(E.length<=sg)E.push(0);E[sg]+=z*z;}
+      q[0]=p1x1;q[1]=p1x2;q[2]=p1y1;q[3]=p1y2;q[4]=p2x1;q[5]=p2x2;q[6]=p2y1;q[7]=p2y2;this.peak=pk;});
+    this.pos+=n;}
+  result(){const step=this.step,nseg=Math.floor(this.pos/step);if(nseg<1)return null;const E=this.E,Z=[];
+    if(nseg<4){let a=0;for(let i=0;i<nseg;i++)a+=E[i];Z.push(a/(nseg*step));}else for(let j=0;j+3<nseg;j++)Z.push((E[j]+E[j+1]+E[j+2]+E[j+3])/(4*step));
+    const LU=z=>-.691+10*Math.log10(z),abs=Z.filter(z=>z>0&&LU(z)>-70);if(!abs.length)return null;
+    const rel=LU(abs.reduce((a,b)=>a+b,0)/abs.length)-10,g=abs.filter(z=>LU(z)>rel);if(!g.length)return null;
+    return{lufs:LU(g.reduce((a,b)=>a+b,0)/g.length),peak:this.peak};}
+}
+function measureLoud(chs,sr){const m=new LoudMeter(sr);m.push(chs);return m.result();}
 function limitMix(chs,ceil,sr){const n=chs[0].length,la=Math.round(sr*.005);let need=false;
   for(const x of chs){for(let i=0;i<n;i++){const v=x[i];if(v>ceil||v<-ceil){need=true;break;}}if(need)break;}if(!need)return;
   const g=new Float32Array(n);for(let i=0;i<n;i++){let p=0;for(const x of chs){const v=x[i]<0?-x[i]:x[i];if(v>p)p=v;}g[i]=p>ceil?ceil/p:1;}
   const m=new Float32Array(n),cap=la+2,dq=new Int32Array(cap);let h=0,t=0;
   for(let i=n-1;i>=0;i--){while(t>h&&g[dq[(t-1)%cap]]>=g[i])t--;dq[(t++)%cap]=i;while(dq[h%cap]>i+la)h++;m[i]=g[dq[h%cap]];}
   let sum=la;for(let i=0;i<n;i++){sum+=m[i]-(i-la>=0?m[i-la]:1);const gain=sum/la;for(const x of chs)x[i]*=gain;}}
-function normalizeMix(mix,target){const sr=mix.sampleRate,chs=[];for(let i=0;i<mix.numberOfChannels;i++)chs.push(mix.getChannelData(i));
-  const m=measureLoud(chs,sr);if(!m)return L('Głośność: brak dźwięku do znormalizowania.','Loudness: nothing to normalize (silent mix).');
-  const want=Math.pow(10,(target-m.lufs)/20),g=Math.min(want,Math.pow(10,18/20)),capped=want>g;
-  if(Math.abs(g-1)>.003)for(const x of chs)for(let i=0;i<x.length;i++)x[i]*=g;
-  limitMix(chs,.84,sr);const a=measureLoud(chs,sr);let pk=0;for(const x of chs)for(let i=0;i<x.length;i++){const v=x[i]<0?-x[i]:x[i];if(v>pk)pk=v;}
-  const f=v=>v.toFixed(1),after=a?a.lufs:m.lufs,db=pk>0?20*Math.log10(pk):-99;
-  return L(`Głośność: ${f(m.lufs)} → ${f(after)} LUFS (cel ${target}), szczyt ${f(db)} dBFS.`,`Loudness: ${f(m.lufs)} → ${f(after)} LUFS (target ${target}), peak ${f(db)} dBFS.`)+(after<target-1?(capped?L(' Cel nieosiągnięty: wzmocnienie ograniczono do +18 dB (nagranie jest bardzo ciche).',' Target not reached: gain is limited to +18 dB (the recording is very quiet).'):L(' Cel nieosiągnięty bez zniekształceń – dźwięk ma duże szczyty.',' Target not reached without distortion – the audio has large peaks.')):'');}
+function loudGain(lufs,target){const want=Math.pow(10,(target-lufs)/20),g=Math.min(want,Math.pow(10,18/20));return{g,capped:want>g};}
+function loudNote(before,after,peak,target,capped){const f=v=>v.toFixed(1),db=peak>0?20*Math.log10(peak):-99;
+  return L(`Głośność: ${f(before)} → ${f(after)} LUFS (cel ${target}), szczyt ${f(db)} dBFS.`,`Loudness: ${f(before)} → ${f(after)} LUFS (target ${target}), peak ${f(db)} dBFS.`)+(after<target-1?(capped?L(' Cel nieosiągnięty: wzmocnienie ograniczono do +18 dB (nagranie jest bardzo ciche).',' Target not reached: gain is limited to +18 dB (the recording is very quiet).'):L(' Cel nieosiągnięty bez zniekształceń – dźwięk ma duże szczyty.',' Target not reached without distortion – the audio has large peaks.')):'');}
 
 /* ---------- przełącznik języka ---------- */
 document.querySelectorAll('#langSw button').forEach(b=>{

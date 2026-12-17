@@ -2,6 +2,16 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.12.0] — 2026-12-17
+
+### Changed / Zmieniono
+- EN: **Streaming MP4 export.** In browsers with the File System Access API (Chrome/Edge desktop) the export asks for a file and writes the MP4 straight to disk, so the file size is no longer limited by memory. Audio is now mixed, normalized and encoded in 30 s chunks interleaved with the video (two passes when loudness normalization is on), so audio memory no longer grows with project length. Other browsers and sandboxed pages fall back to the in-memory export (same chunked audio, bit-identical output audio in tests).
+- PL: **Eksport MP4 strumieniowy.** W przeglądarkach z File System Access API (Chrome/Edge na komputerze) eksport pyta o plik i zapisuje MP4 prosto na dysk, więc rozmiar pliku nie jest ograniczony pamięcią. Dźwięk jest miksowany, normalizowany i kodowany kawałkami po 30 s, przeplatanymi z obrazem (dwa przebiegi przy normalizacji głośności), więc pamięć na dźwięk nie rośnie z długością projektu. Pozostałe przeglądarki i strony w piaskownicy używają eksportu w pamięci (ten sam dźwięk kawałkami, w testach identyczny co do bitu).
+
+### Known limits / Znane ograniczenia
+- EN: each source file's audio is still decoded whole while it is in use (a very long single source recording needs memory for its decoded audio).
+- PL: dźwięk każdego pliku źródłowego jest nadal dekodowany w całości na czas jego użycia (bardzo długie pojedyncze nagranie wymaga pamięci na swój zdekodowany dźwięk).
+
 ## [0.11.0] — 2026-12-16
 
 ### Added / Dodano
