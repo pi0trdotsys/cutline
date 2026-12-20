@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.13.0] — 2026-12-20
+
+### Added / Dodano
+- EN: **Plan tab**: a film plan with sections (target length, script text) and a shot checklist, saved in the project and `.cutline` files. Built-in template for a 5-minute product review. **Named chapter markers** shown on the ruler, "Markers from plan", and **YouTube chapters** text (with checks for the 3-chapter / 10 s rules).
+- PL: Zakładka **Plan**: plan filmu z sekcjami (czas docelowy, tekst do mówienia) i listą ujęć do odhaczenia; zapisuje się w projekcie i plikach `.cutline`. Wbudowany szablon 5-minutowej recenzji produktu. **Nazwane znaczniki rozdziałów** na linijce, „Znaczniki wg planu” oraz tekst **rozdziałów YouTube** (z kontrolą reguły 3 rozdziałów / 10 s).
+
 ## [0.12.0] — 2026-12-17
 
 ### Changed / Zmieniono
