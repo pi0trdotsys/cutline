@@ -302,6 +302,7 @@ body.nob.noi #mid{grid-template-columns:minmax(0,1fr)}
 .pl .pn{font-weight:600}
 .pl .pm{color:var(--mut);font-size:10px;margin:4px 0}
 .pl textarea{font-size:12px;min-height:56px;resize:vertical;margin:2px 0 6px}
+.pl textarea.pgag{border-color:#5a4a1e;background:#17150f}
 .pl .sh{display:grid;grid-template-columns:18px 1fr 22px;gap:4px;align-items:center;margin-bottom:3px}
 .pl .sh button{width:22px;padding:0;justify-content:center}
 .pl .pa{display:flex;gap:6px;margin-top:4px}
@@ -730,6 +731,13 @@ function opDetach(){const src=[...S.sel].map(C).filter(c=>c&&c.lane>=0&&!c.ao&&M
     a.lane=freeALane(a.start,a.len);c.volume=0;if(c.kf){delete c.kf.volume;if(!Object.keys(c.kf).length)c.kf=null;}
     ns.push(a.id);S.clips.push(a);});
   S.sel=new Set(ns);S.selTrans=null;afterEdit();toast('Dźwięk rozdzielony na ścieżkę audio');}
+function punchTarget(){const t=S.t,sel=[...S.sel].map(C).filter(Boolean);
+  const pool=sel.length?sel:S.clips.filter(c=>c.lane>=0&&t>=c.start&&t<c.start+c.len).sort((a,b)=>a.lane-b.lane);
+  return pool.filter(c=>{const m=M(c.mediaId);return m&&m.type!=='audio'&&t>c.start+.02&&t<c.start+c.len-.1;});}
+function opPunch(out){const tg=punchTarget();if(!tg.length){toast(L('Ustaw głowicę wewnątrz klipu wideo','Place the playhead inside a video clip'));return;}
+  pushUndo();const D=.12;
+  tg.forEach(c=>{const cur=V(c,'scale',S.t),to=out?1:+(cur*1.15).toFixed(3);setKf(c,'scale',S.t,cur);setKf(c,'scale',Math.min(S.t+D,c.start+c.len),to);});
+  afterEdit();toast(out?L('Powrót do 100%','Zoom out to 100%'):L('Najazd 115%','Punch-in 115%'));}
 function opMarker(){const t=+S.t.toFixed(3),i=S.markers.findIndex(m=>Math.abs(m-t)<.15);pushUndo();
   if(i>=0){delete S.mkn[mkKey(S.markers[i])];S.markers.splice(i,1);}else{S.markers.push(t);S.markers.sort((a,b)=>a-b);}renderRuler();scheduleSave();}
 
@@ -1404,6 +1412,7 @@ addEventListener('keydown',e=>{
     case '?':showKeys();break;
     case 'e':case 'E':opAppend();break;case 'w':case 'W':opInsert(null,S.t,true);break;case 'q':case 'Q':opConnect();break;
     case 'm':case 'M':opMarker();break;
+    case 'p':case 'P':opPunch(e.shiftKey);break;
     case 'n':case 'N':$('#oSnap').click();break;
     case '=':case '+':setZoom(S.pps*1.3);break;case '-':setZoom(S.pps/1.3);break;
     case 'Escape':setTool('select');S.range=null;drawRange();closeMenus();closeModal();break;
@@ -1562,7 +1571,7 @@ function tabify(box,c,m,vis,av){
 const KEYS=[[['Odtwarzanie','Playback'],[['Spacja','Odtwarzaj / pauza','Play / pause'],['J K L','Wstecz / stop / do przodu (L wielokrotnie = szybciej)','Back / stop / forward (repeat L = faster)'],['← →','Klatka wstecz / do przodu (Shift = 1 s)','Step a frame back / forward (Shift = 1 s)'],['↑ ↓','Poprzednie / następne cięcie','Previous / next edit'],['Home End','Początek / koniec','Start / end']]],
  [['Edycja','Editing'],[['Q','Połącz nad głowicą','Connect above the playhead'],['W','Wstaw','Insert'],['E','Dołącz na końcu','Append at the end'],['D','Nadpisz','Overwrite'],['Ctrl+B','Podziel w miejscu głowicy','Blade at the playhead'],['Shift+B','Podziel wszystkie ścieżki','Blade all lanes'],['Ctrl+T','Dodaj przejście','Add a transition'],['Ctrl+D','Duplikuj','Duplicate'],['Delete','Usuń zaznaczone lub zakres','Delete selection or range'],['Ctrl+Z','Cofnij (Shift = ponów)','Undo (Shift = redo)'],['Ctrl+S','Zapisz projekt','Save project']]],
  [['Narzędzia','Tools'],[['A','Wybierz','Select'],['T','Przycinanie (przeciągnij środek = slip)','Trim (drag the middle = slip)'],['B','Ostrze','Blade'],['R','Zakres','Range'],['Z','Lupa','Zoom'],['H','Rączka','Hand'],['S','Skimming','Skimming'],['N','Przyciąganie','Snapping']]],
- [['Biblioteka i oś','Library and timeline'],[['F','Ulubione','Favorite'],['X','Odrzuć','Reject'],['U','Usuń ocenę','Clear rating'],['M','Marker','Marker'],['+  −','Przybliż / oddal','Zoom in / out'],['Shift+Z','Dopasuj oś do okna','Zoom to fit']]]];
+ [['Biblioteka i oś','Library and timeline'],[['F','Ulubione','Favorite'],['X','Odrzuć','Reject'],['U','Usuń ocenę','Clear rating'],['M','Marker','Marker'],['P','Najazd 115% na klipie (Shift+P = powrót do 100%)','Punch-in 115% on the clip (Shift+P = back to 100%)'],['+  −','Przybliż / oddal','Zoom in / out'],['Shift+Z','Dopasuj oś do okna','Zoom to fit']]]];
 function showKeys(){let h='<h3>'+L('Skróty klawiszowe','Keyboard shortcuts')+'</h3><div class="kgrid">';
   KEYS.forEach(([t,rows])=>{h+='<table class="kt"><tr><th colspan="2">'+L(t[0],t[1])+'</th></tr>';rows.forEach(r=>{h+='<tr><td><kbd>'+esc(r[0]==='Spacja'?L('Spacja','Space'):r[0])+'</kbd></td><td>'+L(r[1],r[2])+'</td></tr>';});h+='</table>';});
   h+='</div><div style="display:flex;justify-content:flex-end"><button class="pri" id="kClose">'+L('Zamknij','Close')+'</button></div>';
@@ -1683,7 +1692,7 @@ const mkKey=t=>String(+(+t).toFixed(3));
 const tcM=t=>{t=Math.round(Math.max(0,t));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(sec):m+':'+p(sec);};
 function setChapter(name,t){t=+(+t).toFixed(3);const i=S.markers.findIndex(m=>Math.abs(m-t)<.15);if(i>=0){delete S.mkn[mkKey(S.markers[i])];S.markers.splice(i,1);}
   S.markers.push(t);S.markers.sort((a,b)=>a-b);S.mkn[mkKey(t)]=name;}
-function planTpl(){const I=(name,dur,note,shots)=>({id:id(),name,dur,note,shots:shots.map(x=>({t:x[0],done:!!x[1]}))});
+function planTpl0(){const I=(name,dur,note,shots)=>({id:id(),name,dur,note,shots:shots.map(x=>({t:x[0],done:!!x[1]}))});
   return{title:'Cobbo E6 Pro – recenzja (scenariusz A)',items:[
   I('Hak',20,'„Tak wyglądało to okno rano… a tak po kilku minutach. Bez drabiny i bez ścierki. Sprawdzę, czy Cobbo E6 Pro naprawdę tak działa i czy po zwrocie 250 zł to dobry zakup.”\n(Zmontuj na końcu: 2–3 najlepsze ujęcia przed/po + jedno zdanie.)',
     [['Okno przed myciem – najazd gimbalem na brudną szybę'],['Okno po myciu – to samo miejsce, ten sam kadr'],['Najlepsze 2–3 momenty z testów (wybierz przy montażu)']]),
@@ -1699,6 +1708,15 @@ function planTpl(){const I=(name,dur,note,shots)=>({id:id(),name,dur,note,shots:
     [['Ty do kamery – opis akcji'],['Zrzut strony akcji / regulaminu'],['Plansza: cena − 250 zł = wynik']]),
   I('Werdykt',40,'„Dla kogo? [Plusy: …]. Dla kogo nie? [Minusy: …]. Czy kupiłbym za cenę po zwrocie? […]. Daj znać w komentarzach, jakie okna chcesz zobaczyć w kolejnym teście.”',
     [['Czyste okno w świetle – ujęcie zamykające'],['Ty do kamery – plusy i minusy'],['Outro: podziękowanie i zachęta do komentarza']])]};}
+function planTpl(){const t=planTpl0(),G=[
+ 'Gag: dramatyczny monolog do brudnej szyby („wiedziałem, że kiedyś mnie zawiedziesz”), cięcie na robota: „no dobra, zobaczmy, co za to chcą”. Efekt: werbel + „ding” na cięciu.',
+ 'Gag: komentarz do pudełka i instrukcji w stylu „tyle stron, a ja i tak nacisnę przycisk”. Efekt: whoosh przy wyjęciu robota. [Dopasuj do własnego humoru.]',
+ 'Gag: komentarz jak z transmisji sportowej, napis „boss fight: narożnik”. Efekt: werbel przed narożnikiem, zwolnione tempo na najtrudniejszym fragmencie.',
+ 'Gag: „kamień po poprzednim lokatorze”, napis „archeologia domowa”. Efekt: przyspieszenie 4× z muzyką z windy, potem nagłe zwolnienie na efekcie końcowym.',
+ 'Gag: pomiar hałasu w absurdalnych jednostkach (np. „1 odkurzacz sąsiada”). Wady podane z kamienną twarzą, bez żartów – to buduje wiarygodność.',
+ 'Gag meta: „skoro robię technologię bez marketingowego szumu – tak, to ten moment, w którym mówię o promocji; spokojnie, nie będę krzyczał CENA”. Potem rzeczowo, planszą.',
+ 'Gag: ocena w absurdalnej skali („7 na 10 ścierek”), ostatnie zdanie jako sarkastyczny twist; napis końcowy z pytaniem do komentarzy.'];
+  t.items.forEach((it,i)=>{it.gag=G[i]||'';});return t;}
 function planSave(){scheduleSave();}
 function renderPlan(){const p=$('#planPane');if(!p)return;const pl=S.plan;
   if(!pl){p.innerHTML=`<div class="pbody"><div class="none" style="color:var(--mut);line-height:1.5">${L('Plan filmu to lista sekcji (czas docelowy, tekst do mówienia) z listą ujęć do odhaczenia. Zapisuje się w projekcie.','The film plan is a list of sections (target length, script text) with a shot checklist. It is saved in the project.')}</div><div style="margin-top:10px"><button class="pri" id="plTpl">${L('Wczytaj szablon: recenzja 5 min','Load template: 5-min review')}</button></div></div>`;
@@ -1708,6 +1726,7 @@ function renderPlan(){const p=$('#planPane');if(!p)return;const pl=S.plan;
     return `<div class="pl" data-i="${i}"><div class="pr"><input type="text" class="pn" value="${esc(it.name)}"><input type="number" class="pt" min="0" step="5" value="${it.dur}" title="${L('Czas docelowy (s)','Target length (s)')}"></div>
     <div class="pm">${tcM(st)} – ${tcM(acc)} · ${L('ujęcia','shots')} ${d}/${it.shots.length}</div>
     <textarea class="ptx" rows="4" placeholder="${L('Tekst do mówienia / notatki','Script / notes')}">${esc(it.note||'')}</textarea>
+    <textarea class="pgag" rows="3" placeholder="${L('Gag / efekt / montaż','Gag / effect / editing')}">${esc(it.gag||'')}</textarea>
     ${it.shots.map((x,j)=>`<div class="sh" data-j="${j}"><input type="checkbox" class="sd"${x.done?' checked':''}><input type="text" class="st" value="${esc(x.t)}"><button class="sx" title="${L('Usuń ujęcie','Remove shot')}">×</button></div>`).join('')}
     <div class="pa"><button class="sa">+ ${L('ujęcie','shot')}</button><button class="mkb" title="${L('Znacznik rozdziału w miejscu głowicy','Chapter marker at the playhead')}">${L('Znacznik tu','Marker here')}</button></div></div>`;}).join('');
   const tc=Math.abs(tot-300)<=30?'var(--mut)':'#f5c02e';
@@ -1716,7 +1735,7 @@ function renderPlan(){const p=$('#planPane');if(!p)return;const pl=S.plan;
   const by=e=>pl.items[+e.target.closest('.pl').dataset.i];
   const body=p.querySelector('.pbody');
   body.oninput=e=>{const it=by(e),c=e.target.classList;
-    if(c.contains('pn'))it.name=e.target.value;else if(c.contains('ptx'))it.note=e.target.value;
+    if(c.contains('pn'))it.name=e.target.value;else if(c.contains('ptx'))it.note=e.target.value;else if(c.contains('pgag'))it.gag=e.target.value;
     else if(c.contains('pt')){it.dur=Math.max(0,parseFloat(e.target.value)||0);}else if(c.contains('st'))it.shots[+e.target.closest('.sh').dataset.j].t=e.target.value;
     planSave();};
   body.onchange=e=>{const c=e.target.classList;if(c.contains('sd')){by(e).shots[+e.target.closest('.sh').dataset.j].done=e.target.checked;planSave();renderPlan();}else if(c.contains('pt')){renderPlan();}};

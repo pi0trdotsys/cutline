@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.14.0] — 2026-12-20
+
+### Added / Dodano
+- EN: **Punch-in** on a clip with one key: `P` zooms to 115% over 0.12 s from the playhead (keyframed), `Shift+P` returns to 100%. Undoable.
+- PL: **Najazd** na klipie jednym klawiszem: `P` powiększa do 115% w 0,12 s od głowicy (klatki kluczowe), `Shift+P` wraca do 100%. Działa z cofaniem.
+- EN: Plan tab: each section has a **gag / effect / editing** field; the 5-minute review template includes sarcastic/absurd suggestions to adapt.
+- PL: Zakładka Plan: każda sekcja ma pole **gag / efekt / montaż**; szablon 5-minutowej recenzji zawiera sarkastyczne/absurdalne propozycje do dopasowania.
+
 ## [0.13.0] — 2026-12-20
 
 ### Added / Dodano
