@@ -1719,10 +1719,12 @@ function planTpl0(){const I=(name,dur,note,shots)=>({id:id(),name,dur,note,shots
     [['Drzwi kabiny – robot pracuje (ok. 1 min)',true],['Zbliżenie zacieków/kamienia przed i po'],['Ty do kamery – wnioski z drugiego testu']]),
   I('Hałas, aplikacja i wady',60,'„Hałas: [co słychać z 2 m]. Obsługa: [pilot / aplikacja – co potrafi]. Bezpieczeństwo: [linka, zasilanie awaryjne – co mówi instrukcja]. Wady, które zauważyłem: […].”',
     [['Dźwięk robota z bliska'],['Dźwięk z odległości ok. 2 m'],['Nagranie ekranu: aplikacja lub pilot'],['Zabezpieczenia: linka, zasilanie (ujęcie + napis)'],['Ty do kamery – lista wad']]),
-  I('Akcja: zwrot 250 zł',50,'„Teraz sprawa portfela. Trwa akcja: zwrot 250 zł po zakupie. [Kto zwraca: …; do kiedy: …; w jakich sklepach: …; jak się zgłosić: …]. Cena po zwrocie: [cena] minus 250 zł, czyli [wynik] zł. Pełny regulamin jest w opisie.”\n(Tylko fakty z regulaminu. Jeśli film jest współpracą/reklamą – napisz to wyraźnie.)',
+  I('Akcja: zwrot 250 zł',50,'„Teraz sprawa portfela. COBBO ma akcję „Wideo opinia zakupionego urządzenia”: kupujesz urządzenie w sklepie cobbo.pl, nagrywasz recenzję na YouTube i dostajesz cashback 250 zł przelewem. Cena po zwrocie: [cena] minus 250 zł, czyli [wynik] zł. I tak, ten film jest właśnie takim filmem – więc ta akcja jest tu współpracą promocyjną. Opinia ma być moja i szczera, a regulamin jest w opisie.”\n(Fakty z regulaminu: cashback wypłacany po weryfikacji i po upływie terminu na odstąpienie od umowy – nie od razu; wymaga zakupu w sklepie internetowym organizatora i braku zwrotu urządzenia. Nie obiecuj „zwrotu od ręki”.)',
     [['Ty do kamery – opis akcji'],['Zrzut strony akcji / regulaminu'],['Plansza: cena − 250 zł = wynik']]),
   I('Werdykt',40,'„Dla kogo? [Plusy: …]. Dla kogo nie? [Minusy: …]. Czy kupiłbym za cenę po zwrocie? […]. Daj znać w komentarzach, jakie okna chcesz zobaczyć w kolejnym teście.”',
-    [['Czyste okno w świetle – ujęcie zamykające'],['Ty do kamery – plusy i minusy'],['Outro: podziękowanie i zachęta do komentarza']])]};}
+    [['Czyste okno w świetle – ujęcie zamykające'],['Ty do kamery – plusy i minusy'],['Outro: podziękowanie i zachęta do komentarza']]),
+  I('Wymogi akcji COBBO (lista kontrolna)',0,'Regulamin „Wideo opinia zakupionego urządzenia” (sprawdź aktualną wersję na cobbo.pl przed publikacją). Zgłoszenie: marketing@cobbo.pl – link do filmu, numer zamówienia, imię i nazwisko, numer rachunku. Film w ciągu 30 dni od otrzymania urządzenia, publiczny co najmniej do 31.12.2026.\n\nWymagany tekst w opisie:\n„Film powstał we współpracy w ramach akcji ‘Wideo opinia zakupionego urządzenia’ organizowanej przez markę COBBO Robotics. Materiał zawiera treści promocyjne.”\n\nPrzykładowy tytuł: „Recenzja robota do mycia okien COBBO E6 Pro”',
+    [['Tytuł zawiera pełną nazwę urządzenia, kategorię i słowo „recenzja” lub „test”'],['Film trwa min. 1 minutę, w orientacji poziomej'],['Są: prezentacja urządzenia, pokaz pracy, pokaz efektu i Twoja opinia'],['Jest narracja mówiona (lub napisy) i subiektywna opinia'],['W opisie jest wymagany tekst o współpracy (oraz oznaczenie płatnej promocji w YouTube, jeśli dotyczy)'],['Film jest publiczny i zostanie do 31.12.2026'],['Mail do marketing@cobbo.pl: link, nr zamówienia, imię i nazwisko, nr rachunku']])]};}
 function planTpl(){const t=planTpl0(),G=[
  'Gag: dramatyczny monolog do brudnej szyby („wiedziałem, że kiedyś mnie zawiedziesz”), cięcie na robota: „no dobra, zobaczmy, co za to chcą”. Efekt: werbel + „ding” na cięciu.',
  'Gag: komentarz do pudełka i instrukcji w stylu „tyle stron, a ja i tak nacisnę przycisk”. Efekt: whoosh przy wyjęciu robota. [Dopasuj do własnego humoru.]',
@@ -1730,7 +1732,7 @@ function planTpl(){const t=planTpl0(),G=[
  'Gag: „kamień po poprzednim lokatorze”, napis „archeologia domowa”. Efekt: przyspieszenie 4× z muzyką z windy, potem nagłe zwolnienie na efekcie końcowym.',
  'Gag: pomiar hałasu w absurdalnych jednostkach (np. „1 odkurzacz sąsiada”). Wady podane z kamienną twarzą, bez żartów – to buduje wiarygodność.',
  'Gag meta: „skoro robię technologię bez marketingowego szumu – tak, to ten moment, w którym mówię o promocji; spokojnie, nie będę krzyczał CENA”. Potem rzeczowo, planszą.',
- 'Gag: ocena w absurdalnej skali („7 na 10 ścierek”), ostatnie zdanie jako sarkastyczny twist; napis końcowy z pytaniem do komentarzy.'];
+ 'Gag: ocena w absurdalnej skali („7 na 10 ścierek”), ostatnie zdanie jako sarkastyczny twist; napis końcowy z pytaniem do komentarzy.','Bez gagów: to formalności. Wszystko z listy musi się zgadzać, inaczej cashback nie przysługuje.'];
   t.items.forEach((it,i)=>{it.gag=G[i]||'';});return t;}
 function planSave(){scheduleSave();}
 function renderPlan(){const p=$('#planPane');if(!p)return;const pl=S.plan;
@@ -1760,7 +1762,7 @@ function renderPlan(){const p=$('#planPane');if(!p)return;const pl=S.plan;
     else if(c.classList.contains('mkb')){pushUndo();setChapter(it.name,S.t);renderRuler();scheduleSave();toast(L('Znacznik: ','Marker: ')+it.name+' @ '+tcM(S.t));}};
   $('#plAdd').onclick=()=>{pl.items.push({id:id(),name:L('Nowa sekcja','New section'),dur:30,note:'',shots:[]});planSave();renderPlan();};
   $('#plDel').onclick=()=>{if(confirm(L('Usunąć plan filmu?','Delete the film plan?'))){S.plan=null;planSave();renderPlan();}};
-  $('#plMk').onclick=()=>{pushUndo();let t=0;pl.items.forEach(it=>{setChapter(it.name,t);t+=+it.dur||0;});renderRuler();scheduleSave();toast(L('Dodano znaczniki wg czasów docelowych – przesuń je na właściwe miejsca','Markers added at target times – move them to the real positions'));};
+  $('#plMk').onclick=()=>{pushUndo();let t=0;pl.items.forEach(it=>{if(!(+it.dur>0))return;setChapter(it.name,t);t+=+it.dur||0;});renderRuler();scheduleSave();toast(L('Dodano znaczniki wg czasów docelowych – przesuń je na właściwe miejsca','Markers added at target times – move them to the real positions'));};
   $('#plYt').onclick=showChapters;}
 function chapterList(){const l=S.markers.filter(t=>S.mkn[mkKey(t)]).map(t=>[t,S.mkn[mkKey(t)]]);if(!l.length||l[0][0]>.5)l.unshift([0,L('Wstęp','Intro')]);return l;}
 function showChapters(){const l=chapterList(),txt=l.map(([t,n])=>tcM(t)+' '+n).join('\n');

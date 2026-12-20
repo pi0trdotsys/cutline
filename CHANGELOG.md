@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.16.1] — 2026-12-20
+
+### Changed / Zmieniono
+- EN: Plan template: the promo section now follows the real COBBO "Video review" rules (cashback paid after verification, not instantly; purchase in the organiser's shop; sponsorship disclosure), plus a new **requirements checklist** section (title, length, horizontal, required description text, public until 31.12.2026, submission e-mail). Sections with 0 s target are skipped by "Markers from plan".
+- PL: Szablon planu: sekcja o akcji zgodna z prawdziwym regulaminem COBBO „Wideo opinia” (cashback po weryfikacji, a nie od ręki; zakup w sklepie organizatora; informacja o współpracy), plus nowa sekcja **lista kontrolna wymogów** (tytuł, długość, orientacja pozioma, wymagany tekst w opisie, publiczny do 31.12.2026, adres zgłoszenia). Sekcje z czasem 0 s są pomijane przez „Znaczniki wg planu”.
+
 ## [0.16.0] — 2026-12-20
 
 ### Added / Dodano
