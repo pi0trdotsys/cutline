@@ -2,6 +2,16 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.15.0] — 2026-12-20
+
+### Added / Dodano
+- EN: **Edit tab** with quick-editing tools. **Remove silence**: analyses the audio of the selected clips, shows the number of pauses and time saved for adjustable level / minimum pause / padding, cuts the pauses (with linked audio kept in sync) and closes the gaps. **Speed ramp**: smooth speed-up of a clip or range (2-8x, adjustable ramp, optional audio mute) built from stepped segments. **Sound effects**: 8 effects synthesised in the app (whoosh, ding, drum roll, impact, pop, buzzer, sad trombone, fanfare) with preview, insert at the playhead and `Alt+1..8` shortcuts. All undoable.
+- PL: Zakładka **Montaż** z narzędziami szybkiego montażu. **Usuń ciszę**: analizuje dźwięk zaznaczonych klipów, pokazuje liczbę pauz i zaoszczędzony czas dla regulowanego progu / minimalnej pauzy / marginesu, wycina pauzy (powiązany dźwięk pozostaje zsynchronizowany) i zamyka luki. **Rampa tempa**: płynne przyspieszenie klipu lub zakresu (2-8x, regulowana rampa, opcjonalne wyciszenie) złożone z kroków. **Efekty dźwiękowe**: 8 efektów syntezowanych w programie (whoosh, ding, werbel, uderzenie, pop, buzzer, smutna tuba, fanfara) z odsłuchem, wstawianiem w miejscu głowicy i skrótami `Alt+1..8`. Wszystko z cofaniem.
+
+### Known limits / Znane ograniczenia
+- EN: silence removal works on the audio of the clip's own media (decoded in memory, files over 400 MB are refused); the speed ramp is stepped (6 steps per ramp), not a true continuous time remap.
+- PL: usuwanie ciszy działa na dźwięku mediów klipu (dekodowanym w pamięci, pliki powyżej 400 MB są odrzucane); rampa tempa jest schodkowa (6 kroków na rampę), a nie ciągłym przemapowaniem czasu.
+
 ## [0.14.0] — 2026-12-20
 
 ### Added / Dodano
