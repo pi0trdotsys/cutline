@@ -2,6 +2,18 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.16.0] — 2026-12-20
+
+### Added / Dodano
+- EN: **Background music library** in the Edit tab: 7 original tracks (lofi, rainy lofi, sarcastic jazz, sunny pop, ambient, funk, 8-bit) **generated inside the app** - no audio files, no copyright claims. Preview, insert on an audio lane, seamless loop to the end of the film, level slider, automatic fades.
+- PL: **Biblioteka muzyki w tle** w zakładce Montaż: 7 autorskich kawałków (lofi, deszczowe lofi, sarkastyczny jazz, pogodny pop, ambient, funk, 8-bit) **generowanych w programie** - bez plików audio i bez roszczeń z tytułu praw autorskich. Odsłuch, wstawianie na ścieżkę audio, bezszwowa pętla do końca filmu, regulacja głośności, automatyczne wejście/wyjście.
+- EN: **Auto-duck under speech**: detects speech in the clips (not music or effects) and writes volume keyframes on music clips: dip while talking, return in pauses. Adjustable music level, reduction (dB), sensitivity, release and gap bridging; live count of detected segments. Works with your own music (select the audio clip). Undoable; re-run after editing.
+- PL: **Auto-ściszanie pod mową**: wykrywa mowę w klipach (poza muzyką i efektami) i zapisuje klatki kluczowe głośności klipów muzyki: ściszenie podczas mówienia, powrót w pauzach. Regulowany poziom muzyki, ściszenie (dB), czułość, powrót i łączenie krótkich przerw; na żywo liczba wykrytych fragmentów. Działa z własną muzyką (zaznacz klip audio). Z cofaniem; po zmianach montażu uruchom ponownie.
+
+### Known limits / Znane ograniczenia
+- EN: generated tracks are synthetic (lofi-style, not studio recordings); the first insert of a track takes ~5-20 s to render. Splitting a music clip drops the ducking keyframes of the second part - re-run auto-duck.
+- PL: generowane kawałki są syntetyczne (w stylu lofi, nie nagrania studyjne); pierwsze wstawienie kawałka trwa ok. 5-20 s (renderowanie). Podział klipu muzyki usuwa klatki ściszania drugiej części - uruchom auto-ściszanie ponownie.
+
 ## [0.15.0] — 2026-12-20
 
 ### Added / Dodano
