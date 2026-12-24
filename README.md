@@ -1,123 +1,121 @@
+<div align="center">
+
+<img src="icon-192.png" width="96" alt="">
+
 # Cutline
 
-**English** · [Polski](README.pl.md)
+**A video editor in your browser: no account, no uploading, and your films stay on your device.**
 
-A non-linear video editor that runs entirely in the browser. No upload, no account, no server: your media stays on your device. It installs as a PWA and works offline, on desktop and on phones.
+🇬🇧 English · [🇵🇱 Polski](README.pl.md)
 
-**Live app:** https://pi0trdotsys.github.io/cutline/
+[![CI](https://github.com/pi0trdotsys/cutline/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/cutline/actions/workflows/ci.yml)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+[![License](https://img.shields.io/github/license/pi0trdotsys/cutline)](LICENSE)
 
-![Cutline interface](docs/screenshot.png)
+[**Open Cutline**](https://pi0trdotsys.github.io/cutline/) · [All features](docs/FEATURES.md) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/pi0trdotsys/cutline/issues)
 
-> Cutline is an independent project inspired by the workflow of magnetic-timeline editors (Final Cut Pro) and classic multi-track editors (OpenShot). It contains no code from either and is not affiliated with them. It is a capable small editor, not a replacement for a full desktop suite — see [Limitations](#limitations).
+</div>
+
+You open a page, drag in your clips and cut the film on a timeline that closes gaps by itself. There is nothing to download and no server: everything happens in the browser. Cutline can also be installed as an app and works offline, on a computer and on a phone.
+
+It is a capable small editor, not a replacement for a full desktop program. What it cannot do is listed in [Project status](#project-status).
+
+## Screenshots
+
+![Cutline editor: captions panel, preview with a title and a burned-in caption, inspector with keyframes, and a timeline with video, voice-over and music](docs/screenshot.png)
+
+*A sample project: captions on the left, preview in the middle, clip settings on the right, timeline below.*
 
 ## Features
 
-**Editing**
-- Magnetic primary storyline plus three connected video lanes above it
-- Three separate audio lanes (A1–A3) with mute, solo and per-track volume
-- Tools (tool menu, `A` `T` `B` `R` `Z` `H`): select, trim (edge drag + slip), blade, range, zoom, hand
-- Edits: connect, insert, append, **overwrite**, blade (all lanes with `Shift+B`), duplicate, delete, delete a range
-- Detach audio from a video clip onto its own audio lane
-- Snapping, markers, zoom to fit, undo/redo
-- **Skimming**: hover the timeline to preview under the cursor without moving the playhead; hover library thumbnails to scrub clips
-- Filmstrip frames inside clips, waveforms, clip-appearance options
-- Transitions on the cut: dissolve, dip to black, wipes, slides, zoom
+- **Magnetic timeline.** The primary storyline closes gaps by itself. It has three connected video lanes above it and three audio lanes below.
+- **Precise cutting.** Blade, trimming, range, overwrite, snapping, markers and undo.
+- **Motion and colour.** Transitions, keyframes, a one-click Ken Burns effect and colour correction.
+- **Captions.** Add them at the playhead, paste text or import an `.srt` file. They can be burned into the picture.
+- **Quick work with speech.** Cutline cuts out silence, speeds up long scenes and lowers the music when someone is talking.
+- **Music and sound effects.** 7 tracks and 8 effects are generated in the app, so they contain no third-party recordings.
+- **Film plan.** Sections with target times, a shot checklist and ready text for YouTube chapters.
+- **MP4 export up to 4K.** H.264 and AAC at 30 or 60 fps, also vertical and square, with loudness set for YouTube or TV.
+- **Projects that stay with you.** Autosave in the browser and a single `.cutline` file, with or without the media.
+- **Phone and two languages.** A layout made for touch, and an interface in English and Polish.
 
-**Library and viewer**
-- Library with filmstrip/list view, search, **favorite / reject** ratings (`F` `X` `U`) and filter
-- Viewer zoom (Fit / 50% / 100%), safe zones, stereo audio meters
-- Inspector with Video / Audio / Info tabs; panels can be hidden from the toolbar
+The complete list, with keyboard shortcuts, is in [docs/FEATURES.md](docs/FEATURES.md). In the app press `?` to see the shortcuts.
 
-**Clip properties**
-- Opacity, scale, position, rotation, speed, volume, fade in/out
-- Color and look: brightness, contrast, saturation, hue, blur, grayscale, sepia
-- Keyframes on animatable properties, smooth or linear interpolation, one-click Ken Burns
-- Titles and generated clips (solid color, gradient, test pattern)
+## Getting started
 
-**Projects and export**
-- Autosave to the browser (IndexedDB), including media; project list
-- Save and open a single `.cutline` file, with or without embedded media ([format](docs/FILE_FORMAT.md)); missing media is re-linked by file name
-- **MP4 export (H.264 + AAC)** with a WebCodecs encoder: frame-accurate, faster than real time, does not need the tab in the foreground
-- Fallback: MP4/WebM via `MediaRecorder` (real-time) where WebCodecs is unavailable
-- Project formats: 1080p / 720p at 30 or 60 fps, vertical 9:16 and square; quality presets scale with resolution (about 8 / 16 / 28 Mb/s at 1080p30)
+1. Open [Cutline](https://pi0trdotsys.github.io/cutline/).
+2. Choose **Import media** or drag files into the window. Press `+` on a tile to add the clip at the end of the film, or drag it onto the timeline.
+3. Edit, then choose **Export** and pick the quality.
 
-**Platform**
-- Installable PWA, works offline after first load
-- Touch-friendly layout for phones and tablets
-- Interface in English and Polish (PL/EN switch in the top bar; defaults to your browser language)
-- Single HTML file, no build step, no tracking
+### Install
 
-## Using it
+- **Chrome and Edge:** the **Install** button in the top bar.
+- **iPhone and iPad:** Share → Add to Home Screen.
 
-1. Open the live app, or serve this folder over HTTPS/localhost.
-2. **Import media** (or drag files in). Press `+` on a tile to append it, or drag it onto the timeline.
-3. Edit, then **Export** → choose MP4 and quality.
-4. To install: Chrome/Edge — *Install* button; iPhone — Share → Add to Home Screen.
+After the first loading the app works without internet.
 
-### Keyboard shortcuts
+### Run your own copy
 
-| Key | Action |
-|---|---|
-| `Space` / `K` | Play / pause |
-| `J` / `L` | Step back 1 s / play (press again to speed up) |
-| `←` `→` | One frame (with `Shift`: one second) |
-| `↑` `↓` | Previous / next edit point |
-| `Home` / `End` | Start / end |
-| `A` `T` `B` `R` `Z` `H` | Select / trim / blade / range / zoom / hand tool |
-| `E` / `W` / `Q` / `D` | Append / insert / connect above / overwrite |
-| `Shift+B` | Blade all lanes |
-| `S` | Toggle skimming |
-| `F` / `X` / `U` | Favorite / reject / clear rating |
-| `Shift+Z` | Zoom timeline to fit |
-| `?` | Show all shortcuts |
-| `Ctrl+B` | Split at playhead |
-| `Ctrl+T` | Add transition |
-| `Ctrl+D` | Duplicate |
-| `Ctrl+Shift+S` | Detach audio |
-| `M` | Marker |
-| `N` | Toggle snapping |
-| `Delete` | Delete selection |
-| `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / redo |
-| `Ctrl+S` | Save project |
-| `+` / `-` | Zoom timeline |
+There is no build step. Any static server is enough:
+
+```bash
+git clone https://github.com/pi0trdotsys/cutline.git
+cd cutline
+python -m http.server 8765
+```
+
+Then open <http://localhost:8765/>. Installation and offline mode work only on `localhost` or over HTTPS.
 
 ## Browser support
 
 | Feature | Chrome / Edge 94+ | Safari 16.4+ | Firefox |
 |---|---|---|---|
-| Editing, projects, PWA | yes | yes | yes (PWA install: desktop only via extensions) |
-| Fast MP4 export (WebCodecs H.264 + AAC) | yes | partial (depends on version) | no (uses fallback) |
-| Fallback real-time export | MP4 / WebM | MP4 | WebM |
+| Editing, projects, PWA | yes | yes | yes (PWA installation on desktop only through extensions) |
+| Fast MP4 export (WebCodecs, H.264 and AAC) | yes | partly, depends on the version | no, uses the slower export |
+| Slower export in real time | MP4 / WebM | MP4 | WebM |
 
-Export correctness has been verified in Chrome. Treat other browsers as best effort and please report issues.
-
-## Limitations
-
-- Fixed project format: 1280×720, 30 fps.
-- No color wheels or curves, no stabilization, chroma key, masks, audio effects or multicam.
-- Audio from video is decoded in memory for waveforms and export; very long or very large sources are limited by device memory.
-- The H.264 encoder is the one provided by the browser/OS; availability and quality vary.
-- Playback preview is real-time and depends on device speed; export does not.
-
-## Development
-
-There is no build step.
-
-```bash
-git clone https://github.com/pi0trdotsys/cutline.git
-cd cutline
-python -m http.server 8765      # or any static server
-# open http://localhost:8765/
-```
-
-Files: `index.html` (the whole app), `sw.js` (service worker; bump `CACHE` on every release), `manifest.webmanifest`, icons, `mp4-muxer.js` (vendored, MIT).
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
+The exported files were checked in Chrome. Treat other browsers as best effort and please report problems.
 
 ## Privacy
 
-Everything runs locally. Media and projects are stored only in your browser (IndexedDB) or in files you save yourself. The app makes no network requests other than loading its own files.
+Everything runs locally. Media and projects are stored only in your browser (IndexedDB) or in files that you save yourself. The app makes no network requests other than loading its own files, and it does not track you.
+
+## Tech stack
+
+- HTML, CSS and JavaScript in one `index.html`, without frameworks and without a build step
+- WebCodecs and MediaRecorder for export, Web Audio for sound, IndexedDB for projects
+- Service worker and web manifest (PWA)
+- [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) and mp4box.js, kept in the repository
+
+## Development
+
+| Path | What is inside |
+|---|---|
+| `index.html` | the whole app |
+| `sw.js` | service worker; increase `CACHE` in it with every release |
+| `manifest.webmanifest`, `icon*` | installation data and icons |
+| `mp4-muxer.js`, `mp4box.js` | third-party libraries |
+| `scripts/` | tests |
+| `docs/` | list of features and the [project file format](docs/FILE_FORMAT.md) |
+
+```bash
+node scripts/check-pwa.mjs        # manifest, service worker and index.html
+node scripts/test-projects.mjs    # saving projects, in a real browser
+```
+
+The second test needs Node.js 22 or newer and Chrome. Before you send a change, read [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
+
+## Project status
+
+Active. Known limits:
+
+- No colour wheels or curves, stabilisation, chroma key, masks, audio filters or multicam.
+- The sound of every source file in use is decoded in memory, so very long recordings are limited by the memory of the device.
+- The H.264 encoder comes from the browser or the system. Its availability and quality vary, and 4K needs an encoder that supports it.
+- Preview depends on the speed of the device. The exported film does not.
 
 ## License
 
-[MIT](LICENSE). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE). Third-party components, mp4-muxer (MIT) and mp4box.js (BSD-3-Clause), are described in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Cutline is an independent project inspired by editors with a magnetic timeline (Final Cut Pro) and classic multi-track editors (OpenShot). It contains no code from either of them and is not affiliated with them.
