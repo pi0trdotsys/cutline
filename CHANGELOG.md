@@ -2,6 +2,18 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.16.3] — 2026-12-24
+
+### Fixed / Naprawiono
+- EN: **The same project open in two tabs no longer loses work.** Hiding or closing an older tab used to overwrite the newer version saved in the other one. Now a tab without changes of its own saves nothing and loads the newer version when you return to it. If both tabs have changes, the second one goes to a copy with all its files.
+- PL: **Ten sam projekt otwarty w dwóch kartach nie traci już pracy.** Ukrycie lub zamknięcie starszej karty nadpisywało nowszą wersję zapisaną w drugiej. Teraz karta bez własnych zmian niczego nie zapisuje, a po powrocie do niej wczytuje nowszą wersję. Jeśli zmiany są w obu kartach, druga trafia do kopii z kompletem plików.
+- EN: Opening another project or a `.cutline` file no longer empties the previous one when the tab is hidden while it loads. The open project stays on screen until the new one is ready, and a damaged file leaves it untouched.
+- PL: Otwieranie innego projektu lub pliku `.cutline` nie opróżnia już poprzedniego, gdy w trakcie wczytywania ukryjesz kartę. Otwarty projekt zostaje na ekranie, dopóki nowy nie jest gotowy, a uszkodzony plik go nie narusza.
+- EN: Deleting the open project no longer brings it back without its files.
+- PL: Usunięcie otwartego projektu nie przywraca go już bez plików.
+- EN: When a save fails (for example no space left), Cutline asks before closing the project instead of dropping the changes, and `Ctrl+S` no longer reports success.
+- PL: Gdy zapis się nie uda (np. zabraknie miejsca), Cutline pyta przed zamknięciem projektu, zamiast porzucić zmiany, a `Ctrl+S` nie zgłasza już powodzenia.
+
 ## [0.16.2] — 2026-12-24
 
 ### Fixed / Naprawiono

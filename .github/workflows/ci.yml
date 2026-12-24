@@ -32,3 +32,6 @@ jobs:
 
       - name: Check PWA manifest, service worker and index.html
         run: node scripts/check-pwa.mjs
+
+      - name: Project storage tests in Chrome (two tabs, hiding, opening, deleting)
+        run: node scripts/test-projects.mjs

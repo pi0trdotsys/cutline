@@ -1019,45 +1019,90 @@ function renderInspector(){
 
 /* ---------- projects (IndexedDB, offline) ---------- */
 let DBH=null,DBOK=false,saveT=0;
+// baseVer = wersja w bazie („updated”), z której wyszła ta karta (null: projekt jeszcze niezapisany); savedAs = jej treść
+let baseVer=null,savedAs='',saving=Promise.resolve(),opening=0,loading=0,refreshing=false;
+let TABS=null;try{TABS=new BroadcastChannel('cutline');}catch(e){} // karty mówią sobie, że zapisały projekt
+const newPid=()=>'p'+Date.now().toString(36)+Math.floor(Math.random()*99);
 const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
 function getDB(){if(DBH)return Promise.resolve(DBH);return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('noidb'));
   const r=indexedDB.open('cutline',1);r.onupgradeneeded=()=>{r.result.createObjectStore('projects',{keyPath:'id'});r.result.createObjectStore('blobs');};
   r.onsuccess=()=>{DBH=r.result;res(DBH);};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'));});}
 function setStat(s){$('#stat').textContent=s;}
+const projJson=()=>JSON.stringify({name:S.name,clips:S.clips,markers:S.markers,tracks:S.tracks,fmt:S.fmt,subs:S.subs,subStyle:S.subStyle,mkn:S.mkn,plan:S.plan,
+  media:media.map(m=>({id:m.id,name:m.name,type:m.type,kind:m.kind,duration:m.duration,w:m.w,h:m.h,thumb:m.thumb,peaks:m.peaks,rate:m.rate,pk:m.pk}))});
+const unsaved=()=>media.some(m=>m.blob&&!m.saved)||projJson()!==savedAs;
 function scheduleSave(){if(!DBOK||!S.pid)return;clearTimeout(saveT);setStat('Zapisywanie…');saveT=setTimeout(saveNow,700);}
-async function saveNow(){
-  if(!DBOK||!S.pid)return;clearTimeout(saveT);const fresh=[];
-  try{const db=await getDB();
-    const meta={id:S.pid,name:S.name,updated:Date.now(),clips:S.clips,markers:S.markers,tracks:S.tracks,pps:S.pps,fmt:S.fmt,subs:S.subs,subStyle:S.subStyle,mkn:S.mkn,plan:S.plan,
-      media:media.map(m=>({id:m.id,name:m.name,type:m.type,kind:m.kind,duration:m.duration,w:m.w,h:m.h,thumb:m.thumb,peaks:m.peaks,rate:m.rate,pk:m.pk}))};
-    await new Promise((res,rej)=>{const t=db.transaction(['projects','blobs'],'readwrite');t.objectStore('projects').put(meta);const bs=t.objectStore('blobs');
-      media.forEach(m=>{if(m.blob&&!m.saved){bs.put(m.blob,S.pid+'/'+m.id);m.saved=true;fresh.push(m);}});
+function saveNow(){clearTimeout(saveT);return saving=saving.then(writeProject);} // zapisy tej karty idą po kolei; false = zapis się nie udał
+async function writeProject(){
+  const pid=S.pid;if(!DBOK||!pid)return true;
+  try{const json=projJson(),files=media.filter(m=>m.blob);if(json===savedAs&&files.every(m=>m.saved)){setStat('Zapisano ✓');return true;}
+    const data=JSON.parse(json),meta={id:pid,pps:S.pps},db=await getDB();if(S.pid!==pid)return true;
+    await new Promise((res,rej)=>{const t=db.transaction(['projects','blobs'],'readwrite'),ps=t.objectStore('projects'),bs=t.objectStore('blobs');
+      ps.get(pid).onsuccess=e=>{
+        // inna karta zapisała nowszą wersję: ta trafia do kopii; inna karta usunęła projekt: wraca z kompletem plików
+        const cur=e.target.result,other=cur?cur.updated!==baseVer:baseVer!==null;
+        if(cur&&other){meta.id=newPid();data.name+=L(' (kopia)',' (copy)');}
+        meta.updated=Math.max(Date.now(),cur?cur.updated+1:0);ps.put(Object.assign(meta,data));
+        files.forEach(m=>{if(other||!m.saved)bs.put(m.blob,meta.id+'/'+m.id);});if(t.commit)t.commit();};
       t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);});
+    files.forEach(m=>m.saved=true);if(S.pid!==pid)return true;
+    baseVer=meta.updated;savedAs=json;
+    if(meta.id!==pid){S.pid=meta.id;S.name=$('#pname').value=data.name;savedAs=JSON.stringify(data);
+      const say=()=>toast(L('Projekt zmieniono też w innej karcie. Twoja wersja jest w kopii: ','The project was also changed in another tab. Your version is in a copy: ')+data.name);
+      if(document.hidden)document.addEventListener('visibilitychange',say,{once:true});else say();}
     try{localStorage.setItem('cutline.cur',S.pid);}catch(e){}
-    setStat('Zapisano ✓');
-  }catch(e){fresh.forEach(m=>m.saved=false);setStat('Błąd zapisu');if(e&&e.name==='QuotaExceededError')toast('Brak miejsca na urządzeniu – usuń stare projekty');}
+    if(TABS)TABS.postMessage(S.pid);setStat('Zapisano ✓');return true;
+  }catch(e){setStat('Błąd zapisu');if(e&&e.name==='QuotaExceededError')toast('Brak miejsca na urządzeniu – usuń stare projekty');return false;}
 }
-function resetSession(){pause();dropEls();media.forEach(m=>{if(m.url)URL.revokeObjectURL(m.url);});media.length=0;S.clips=[];S.markers=[];S.mkn={};S.plan=null;S.subs=[];S.subStyle=defSub();S.tracks=defTracks();S.sel=new Set();S.selTrans=null;S.selMedia=null;S.t=0;HS.u=[];HS.r=[];}
+async function saveView(){ // samo powiększenie osi dopisuje się do wersji z bazy i nie jest nową wersją projektu
+  const pid=S.pid,pps=S.pps;if(!DBOK||!pid)return;
+  try{const ps=(await getDB()).transaction('projects','readwrite').objectStore('projects');
+    ps.get(pid).onsuccess=e=>{const p=e.target.result;if(p&&p.pps!==pps){p.pps=pps;ps.put(p);}};}catch(e){}
+}
+async function flush(){ // zapis przed zamknięciem projektu; false = zostajemy przy nim
+  if(!DBOK||!S.pid)return true;
+  do{if(!await saveNow())return confirm(L('Nie udało się zapisać zmian w otwartym projekcie. Zamknąć go i je utracić?','The changes in the open project could not be saved. Close it and lose them?'));}while(S.pid&&unsaved());
+  return true;
+}
+async function refresh(){ // karta bez własnych zmian pokazuje wersję zapisaną w innej karcie
+  const pid=S.pid,was=baseVer;if(refreshing||!DBOK||!pid||S.exporting||unsaved())return;refreshing=true;
+  try{const p=await rq((await getDB()).transaction('projects').objectStore('projects').get(pid));
+    if(p&&p.updated!==was&&S.pid===pid&&!loading){const t=S.t;await openProject(pid,true);
+      if(S.pid===pid&&baseVer!==was){seek(Math.min(t,total()));toast(L('Wczytano zmiany z innej karty','Loaded the changes from another tab'));}}
+  }catch(e){}finally{refreshing=false;}
+}
+const dropUrls=a=>a.forEach(m=>{if(m.url)URL.revokeObjectURL(m.url);});
+// S.pid=null: dopóki nowy projekt nie jest gotowy, nic nie zapisze się w miejsce poprzedniego
+function resetSession(){pause();dropEls();dropUrls(media);media.length=0;clearTimeout(saveT);opening++;S.pid=null;baseVer=null;savedAs='';S.clips=[];S.markers=[];S.mkn={};S.plan=null;S.subs=[];S.subStyle=defSub();S.tracks=defTracks();S.sel=new Set();S.selTrans=null;S.selMedia=null;S.t=0;HS.u=[];HS.r=[];}
 function renderAll(){$('#pname').value=S.name;media.forEach(genStrip);renderGutter();renderBrowser();renderTL();renderInspector();updBtns();seek(S.t);}
-async function openProject(pid){
-  const db=await getDB();const p=await rq(db.transaction('projects').objectStore('projects').get(pid));if(!p)return false;
-  resetSession();
-  for(const mm of p.media){const m=Object.assign({},mm);
-    if(m.type!=='gen'){const blob=await rq(db.transaction('blobs').objectStore('blobs').get(p.id+'/'+m.id));
-      if(blob){m.blob=blob;m.saved=true;m.url=URL.createObjectURL(blob);if(m.type==='image'){m.img=new Image();m.img.src=m.url;try{await m.img.decode();}catch(e){}}}else m.missing=true;}
-    media.push(m);}
-  S.clips=p.clips.filter(c=>M(c.mediaId));S.markers=p.markers||[];S.tracks=p.tracks||defTracks();S.pid=p.id;S.name=p.name;S.pps=p.pps||90;setFormat(p.fmt);S.mkn=p.mkn||{};S.plan=p.plan||null;renderPlan();S.subs=p.subs||[];S.subStyle=Object.assign(defSub(),p.subStyle||{});
+async function loadMedia(list,getBlob){ // wczytuje pliki na bok, otwarty projekt zostaje nietknięty
+  const out=[];loading++;
+  try{for(const mm of list){const m=Object.assign({},mm);delete m.off;delete m.size;delete m.mime;
+    if(m.type!=='gen'){const blob=await getBlob(mm);
+      if(blob){m.blob=blob;m.url=URL.createObjectURL(blob);if(m.type==='image'){m.img=new Image();m.img.src=m.url;try{await m.img.decode();}catch(e){}}}else m.missing=true;}
+    out.push(m);}}finally{loading--;}
+  return out;
+}
+function applyProject(p,files,pid){ // podmiana projektu w jednym kroku, bez await w środku
+  const clips=p.clips.filter(c=>files.some(m=>m.id===c.mediaId));resetSession();media.push(...files);
+  S.pid=pid;S.name=p.name||tr('Projekt');S.clips=clips;S.markers=p.markers||[];S.tracks=p.tracks||defTracks();S.pps=p.pps||90;setFormat(p.fmt);S.mkn=p.mkn||{};S.plan=p.plan||null;renderPlan();S.subs=p.subs||[];S.subStyle=Object.assign(defSub(),p.subStyle||{});
   let mx=0;[...S.clips.map(c=>c.id),...media.map(m=>m.id)].forEach(x=>{const n=parseInt(String(x).slice(1));if(n>mx)mx=n;});_id=mx+1;
   S.selMedia=media.length?media[0].id:null;relayout();renderAll();setZoom(S.pps);
+}
+async function openProject(pid,again){ // again: ta sama karta wczytuje nowszą wersję, tylko gdy nie ma własnych zmian
+  const my=++opening,db=await getDB();const p=await rq(db.transaction('projects').objectStore('projects').get(pid));if(!p)return false;
+  const files=await loadMedia(p.media,m=>rq(db.transaction('blobs').objectStore('blobs').get(p.id+'/'+m.id)));files.forEach(m=>{if(m.blob)m.saved=true;});
+  if(!(again?!unsaved():await flush())||my!==opening){dropUrls(files);return true;}
+  applyProject(p,files,p.id);baseVer=p.updated;savedAs=projJson();
   try{localStorage.setItem('cutline.cur',S.pid);}catch(e){}return true;
 }
 function demoProject(){
-  resetSession();setFormat(DEFFMT);baseMedia();const [g,s,b,t]=media;S.pid='p'+Date.now().toString(36);S.name=tr('Przykładowy projekt');
+  resetSession();setFormat(DEFFMT);baseMedia();const [g,s,b,t]=media;S.pid=newPid();S.name=tr('Przykładowy projekt');
   S.clips=[newClip(g,{order:0,len:5}),newClip(s,{order:1,len:3,color:'#e4572e',trans:{type:'dissolve',dur:1}}),newClip(b,{order:2,len:4,trans:{type:'wipel',dur:1}}),
     newClip(t,{lane:1,start:.5,len:3.5,text:tr('Cutline\nedytor wideo w przeglądarce'),size:84,fadeIn:.5,fadeOut:.5,kf:{y:[{t:0,v:60},{t:1,v:0}],scale:[{t:0,v:.85},{t:3.5,v:1.05}]}})];
   S.selMedia=g.id;relayout();renderAll();seek(4.5);
 }
-async function newProject(){await saveNow();resetSession();setFormat(DEFFMT);baseMedia();S.pid='p'+Date.now().toString(36)+Math.floor(Math.random()*99);S.name='Nowy projekt';S.selMedia=media[0].id;renderAll();scheduleSave();}
+async function newProject(){if(!await flush())return;resetSession();setFormat(DEFFMT);baseMedia();S.pid=newPid();S.name='Nowy projekt';S.selMedia=media[0].id;renderAll();scheduleSave();}
 function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('on');}
 function closeModal(){$('#modal').classList.remove('on');$('#mbox').classList.remove('wide');}
 async function showProjects(){
@@ -1073,15 +1118,17 @@ async function showProjects(){
   document.querySelectorAll('#mbox [data-o]').forEach(b=>b.onclick=async()=>{closeModal();toast('Otwieranie…');await openProject(b.dataset.o);});
   document.querySelectorAll('#mbox [data-d]').forEach(b=>b.onclick=async()=>{
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Na pewno?';return;}
-    const id_=b.dataset.d,db2=await getDB();
+    const id_=b.dataset.d,own=id_===S.pid,db2=await getDB();if(own){clearTimeout(saveT);S.pid=null;} // od teraz nic nie zapisze usuwanego projektu
     await new Promise(res=>{const t=db2.transaction(['projects','blobs'],'readwrite');t.objectStore('projects').delete(id_);t.objectStore('blobs').delete(IDBKeyRange.bound(id_+'/',id_+'/￿'));t.oncomplete=res;t.onerror=res;});
-    if(id_===S.pid){closeModal();await newProject();}else showProjects();});
+    if(own){closeModal();await newProject();}else showProjects();});
 }
 $('#bProj').onclick=showProjects;
 $('#pname').addEventListener('input',e=>{S.name=e.target.value||tr('Projekt');scheduleSave();});
 $('#pname').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();});
-addEventListener('pagehide',()=>{saveNow();});
+function onHide(){if(unsaved())saveNow();else saveView();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)onHide();else refresh();});
+addEventListener('pagehide',onHide);addEventListener('focus',refresh);
+if(TABS)TABS.onmessage=e=>{if(e.data===S.pid&&document.hasFocus())refresh();};
 
 /* ---------- plik projektu (.cutline) ---------- */
 const fileSafe=n=>(n||'projekt').replace(/[\\/:*?"<>|]+/g,'_').trim()||'projekt';
@@ -1106,23 +1153,15 @@ async function exportProjectFile(withMedia){
   await saveBlob(blob,fileSafe(S.name)+'.cutline');toast('Plik projektu: '+(blob.size/1048576).toFixed(1)+' MB');
 }
 async function openProjectFile(file){
+  const my=++opening;
   try{
     const head=new Uint8Array(await file.slice(0,12).arrayBuffer());
     if(new TextDecoder().decode(head.slice(0,8))!=='CUTLINE1')throw new Error('magic');
     const hl=new DataView(head.buffer).getUint32(8,true),meta=JSON.parse(new TextDecoder().decode(new Uint8Array(await file.slice(12,12+hl).arrayBuffer()))),base=12+hl;
-    if(meta.fmt!=='cutline')throw new Error('fmt');
-    try{await saveNow();}catch(e){}
-    resetSession();
-    for(const mm of meta.media){const m=Object.assign({},mm);delete m.off;delete m.size;delete m.mime;
-      if(m.type!=='gen'){
-        if(mm.size!=null){const blob=file.slice(base+mm.off,base+mm.off+mm.size,mm.mime||'');m.blob=blob;m.url=URL.createObjectURL(blob);
-          if(m.type==='image'){m.img=new Image();m.img.src=m.url;try{await m.img.decode();}catch(e){}}}
-        else m.missing=true;}
-      media.push(m);}
-    S.clips=meta.clips.filter(c=>M(c.mediaId));S.markers=meta.markers||[];S.tracks=meta.tracks||defTracks();S.name=meta.name||tr('Projekt');S.pps=meta.pps||90;setFormat(meta.vfmt);S.mkn=meta.mkn||{};S.plan=meta.plan||null;renderPlan();S.subs=meta.subs||[];S.subStyle=Object.assign(defSub(),meta.subStyle||{});
-    S.pid='p'+Date.now().toString(36)+Math.floor(Math.random()*99);
-    let mx=0;[...S.clips.map(c=>c.id),...media.map(m=>m.id)].forEach(x=>{const k=parseInt(String(x).slice(1));if(k>mx)mx=k;});_id=mx+1;
-    S.selMedia=media.length?media[0].id:null;relayout();renderAll();setZoom(S.pps);
+    if(meta.fmt!=='cutline'||!Array.isArray(meta.media)||!Array.isArray(meta.clips))throw new Error('fmt');
+    const files=await loadMedia(meta.media,m=>m.size!=null?file.slice(base+m.off,base+m.off+m.size,m.mime||''):null);
+    if(!await flush()||my!==opening){dropUrls(files);return;}
+    applyProject(Object.assign({},meta,{fmt:meta.vfmt}),files,newPid());
     const miss=media.filter(m=>m.missing).length;
     toast(miss?`Otwarto projekt – brakuje plików mediów: ${miss} (zaimportuj je ponownie, zostaną dopasowane po nazwie)`:'Otwarto projekt z pliku');
     scheduleSave();
@@ -1395,7 +1434,7 @@ addEventListener('keydown',e=>{
   const k=e.key,mod=e.ctrlKey||e.metaKey;
   if(S.exporting){if(k==='Escape'){const x=$('#xCancel');if(x)x.click();}return;}
   if(mod&&e.shiftKey&&k.toLowerCase()==='s'){e.preventDefault();opDetach();return;}
-  if(mod&&k.toLowerCase()==='s'){e.preventDefault();saveNow().then(()=>toast('Projekt zapisany'));return;}
+  if(mod&&k.toLowerCase()==='s'){e.preventDefault();saveNow().then(ok=>{if(ok)toast(DBOK?'Projekt zapisany':'Zapis lokalny niedostępny');});return;}
   if(mod&&k.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return;}
   if(mod&&k.toLowerCase()==='y'){e.preventDefault();redo();return;}
   if(mod&&k.toLowerCase()==='b'){e.preventDefault();opSplit();return;}
