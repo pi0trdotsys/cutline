@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.16.2] — 2026-12-24
+
+### Fixed / Naprawiono
+- EN: Offline mode no longer disappears after opening Phonk Drift Studio, which shares the pi0trdotsys.github.io address, and Cutline no longer deletes that app's offline files. Each app now cleans up only its own old caches.
+- PL: Tryb offline nie znika już po otwarciu Phonk Drift Studio, które działa pod tym samym adresem pi0trdotsys.github.io, a Cutline nie usuwa plików offline tamtej aplikacji. Każda aplikacja sprząta teraz tylko własne stare pamięci podręczne.
+
 ## [0.16.1] — 2026-12-20
 
 ### Changed / Zmieniono

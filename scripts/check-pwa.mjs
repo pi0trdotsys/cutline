@@ -122,6 +122,23 @@ if (!list) {
 }
 if (!/CACHE\s*=\s*['"][^'"]+['"]/.test(sw)) fail('sw.js: CACHE name constant not found');
 
+// 5. Activation removes only this app's old caches: other apps on the same origin keep theirs
+{
+  const own = /CACHE\s*=\s*['"]([^'"]+)['"]/.exec(sw)?.[1];
+  const on = {};
+  const waits = [];
+  const keys = new Set(['cutline-v1', own, 'phonk-studio-v2']);
+  vm.runInNewContext(sw, {
+    self: { addEventListener: (type, fn) => { on[type] = fn; }, clients: { claim: async () => {} } },
+    caches: { keys: async () => [...keys], delete: async (k) => keys.delete(k) },
+  });
+  on.activate({ waitUntil: (p) => waits.push(p) });
+  await Promise.all(waits);
+  if (keys.has('cutline-v1')) fail('sw.js: activation keeps an old cache of this app');
+  if (!keys.has(own)) fail('sw.js: activation deletes the current cache');
+  if (!keys.has('phonk-studio-v2')) fail('sw.js: activation deletes the cache of another app on the same origin');
+}
+
 if (errors.length) {
   console.error(`PWA checks failed (${errors.length}):`);
   for (const e of errors) console.error(` - ${e}`);
