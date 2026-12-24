@@ -25,6 +25,8 @@ Otwórz http://localhost:8765/. Service worker rejestruje się tylko na `http(s)
 
 ## Przed pull requestem
 
+Uruchom `node scripts/test-projects.mjs` (wymaga Node 22+ i Chrome; sprawdza, że projekty nie giną przy dwóch kartach, ukrywaniu, otwieraniu i usuwaniu).
+
 Sprawdź przynajmniej w Chrome:
 
 1. Zaimportuj wideo, obraz i plik audio; potnij, przytnij, przesuń, dodaj przejście i klatkę kluczową.

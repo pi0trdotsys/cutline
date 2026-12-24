@@ -25,6 +25,8 @@ Open http://localhost:8765/. Service workers only register on `http(s)`, so do n
 
 ## Before opening a pull request
 
+Run `node scripts/test-projects.mjs` (needs Node 22+ and Chrome; it checks that projects are not lost with two tabs, on hiding, opening and deleting).
+
 Check, in Chrome at minimum:
 
 1. Import a video, an image and an audio file; cut, trim, move, add a transition and a keyframe.
