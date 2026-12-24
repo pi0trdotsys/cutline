@@ -2,6 +2,16 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: [SemVer](https://semver.org/) (0.x = unstable / niestabilne).
 
+## [0.17.0] — 2026-12-24
+
+### Added / Dodano
+- EN: **Animated start screen**: the clapperboard claps, the clips land on the timeline and the playhead runs over them, with the NullPointer Studio logo below. It takes 0.9 s, appears once per tab, closes on a click or any key and is skipped when the system asks for reduced motion. The editor starts underneath it, so nothing waits for the animation. The studio logo is also at the bottom of the Projects window.
+- PL: **Animowany ekran startowy**: klaps się zamyka, klipy układają się na osi, a głowica po nich przejeżdża; pod spodem jest logo NullPointer Studio. Trwa 0,9 s, pokazuje się raz na kartę, znika po kliknięciu lub naciśnięciu klawisza i nie pojawia się, gdy system prosi o ograniczenie ruchu. Edytor uruchamia się pod nim, więc nic nie czeka na animację. Logo studia jest też na dole okna Projekty.
+
+### Fixed / Naprawiono
+- EN: The number of media items no longer covers the Plan and Edit tabs of the library. It is now next to the search box and shows matches while you search, for example 3/11.
+- PL: Liczba elementów w bibliotece nie zasłania już zakładek Plan i Montaż. Jest teraz obok wyszukiwarki, a podczas szukania pokazuje liczbę trafień, na przykład 3/11.
+
 ## [0.16.3] — 2026-12-24
 
 ### Fixed / Naprawiono

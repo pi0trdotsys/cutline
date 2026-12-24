@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Project storage tests in a real browser: two tabs, hiding, closing, opening and deleting.
+// Project storage tests in a real browser: two tabs, hiding, closing, opening and deleting. Also the start screen and the library header.
 // Dependency-free: drives an installed Chrome/Chromium over the DevTools protocol. Needs Node 22+.
 // Usage: node scripts/test-projects.mjs   (run from the repo root; CHROME_BIN=/path/to/chrome if it is not found)
 import { spawn } from 'node:child_process';
@@ -230,6 +230,64 @@ test('a project deleted in one tab stays deleted when the other tab is hidden, a
   assert(p && p.files === 1, `edited project should be saved with its file, got ${JSON.stringify(p)}`);
 });
 
+for (const lang of ['pl', 'en']) {
+  test(`the media counter does not cover the library tabs (${lang})`, async (ctx) => {
+    const t = await Tab.open(ctx, '/blank');
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }, t.session);
+    await t.go(`/?lang=${lang}`);
+    await t.run(`T.until(() => document.querySelector('#mcount')?.textContent, 'media counter')`);
+    const hit = await t.run(`(() => { const c = document.querySelector('#mcount').getBoundingClientRect();
+      return [...document.querySelectorAll('#browser .tabs button, #bbar > :not(#mcount)')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top; }).map((e) => e.id || e.className); })()`);
+    assert(hit.length === 0, `the counter overlaps: ${hit.join(', ')}`);
+  });
+}
+
+// Notes when the start screen appears, and what its own CSS says about its length.
+const START = `window.starts = [];
+new MutationObserver(() => { const s = document.querySelector('#splash.on'); if (s && !window.starts.length) window.starts.push(Math.max(...s.getAnimations({ subtree: true }).map((a) => a.effect.getComputedTiming().endTime))); })
+  .observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });`;
+async function startTab(ctx, features = []) {
+  const t = await Tab.open(ctx, '/blank');
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: START }, t.session);
+  await send('Emulation.setEmulatedMedia', { features }, t.session);
+  await t.go('/?lang=en');
+  return t;
+}
+
+test('the start screen is shown once per tab, for 0.9 s', async (ctx) => {
+  const t = await startTab(ctx);
+  assert(JSON.stringify(await t.run('window.starts')) === '[900]', `expected one start screen of 900 ms, got ${JSON.stringify(await t.run('window.starts'))}`);
+  await t.run(`T.until(() => !document.querySelector('#splash'), 'start screen removed')`);
+  await t.go('/?lang=pl');
+  assert((await t.run('window.starts.length')) === 0 && !(await t.run(`!!document.querySelector('#splash')`)), 'the start screen came back after a reload');
+});
+
+test('the start screen goes away on its own when scripts fail', async (ctx) => {
+  const t = await startTab(ctx);
+  // the same markup without its script: only the CSS is left to hide it
+  await t.run(`fetch('index.html').then((r) => r.text()).then((h) => { document.querySelector('#splash')?.remove(); const s = new DOMParser().parseFromString(h, 'text/html').querySelector('#splash'); s.classList.add('on'); document.body.append(s); })`);
+  assert(await t.run(`document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('#splash') !== null`), 'the start screen should cover the page at first');
+  await t.run(`document.querySelector('#splash').getAnimations({ subtree: true }).forEach((a) => a.finish())`);
+  assert(await t.run(`document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('#splash') === null && getComputedStyle(document.querySelector('#splash')).visibility === 'hidden'`), 'the start screen still covers the page');
+});
+
+test('the start screen closes on a click or a key', async (ctx) => {
+  for (const how of [`document.querySelector('#splash').click()`, `dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }))`]) {
+    const t = await Tab.open(ctx, '/blank');
+    // stop the clock of the start screen, so that only the click or the key can close it
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('animationstart', () => document.querySelector('#splash')?.getAnimations({ subtree: true }).forEach((a) => a.pause()), true);` }, t.session);
+    await t.go('/?lang=en');
+    await t.run(`T.until(() => window.__cutline && document.querySelector('#splash')?.getAnimations().every((a) => a.playState === 'paused'), 'paused start screen')`);
+    await t.run(how);
+    assert(!(await t.run(`!!document.querySelector('#splash')`)), `still there after ${how}`);
+  }
+});
+
+test('no start screen with reduced motion', async (ctx) => {
+  const t = await startTab(ctx, [{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  assert((await t.run('window.starts.length')) === 0 && !(await t.run(`!!document.querySelector('#splash')`)), 'the start screen was shown');
+});
+
 // ---------- run ----------
 let failed = 0;
 const only = process.argv[2];
@@ -244,5 +302,5 @@ await Promise.race([send('Browser.close').catch(() => {}), sleep(3000)]);
 chrome.kill();
 server.close();
 try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* the system cleans its temp folder */ }
-console.log(failed ? `${failed} of ${tests.length} project tests failed` : 'Project storage tests passed.');
+console.log(failed ? `${failed} of ${tests.length} tests failed` : 'All browser tests passed.');
 process.exit(failed ? 1 : 0);
